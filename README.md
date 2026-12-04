@@ -235,6 +235,10 @@ And in its configuration:
 - `tailwind.config.ts` → `content`: add
   `"./node_modules/adje-shared-ui/**/*.{ts,tsx}"` so Tailwind does not purge
   the package's classes.
+- `tailwind.config.ts` → `presets: [adjeUi]`, with
+  `import adjeUi from "adje-shared-ui/tailwind-preset";`: the theme's colours as
+  Tailwind tokens (`text-muted`, `bg-card`, `border-border`, `bg-hover`, `text-accent`…),
+  so no app writes its own colour map.
 - `app/layout.tsx` (or global): `import "adje-shared-ui/theme.css";`
 
 **Publishing changes:** commit + push to `main` on GitHub and, in each app,
@@ -259,6 +263,10 @@ affects all of them.
 
 Since then, without a new number:
 
+- **`adje-shared-ui/tailwind-preset`** (new entry point): the theme's colours as Tailwind tokens
+  (`background`, `foreground`, `card`, `border`, `hover`, `secondary`, `positive`, `negative`, `warning`,
+  `muted`, and `accent` for `--accent-blue`). Apps use it in `presets` instead of copying the colour map;
+  the demo uses it too. Same tokens as the map the apps had, so the generated CSS does not change.
 - **`SectionNav`** (new, layout): a settings page's sections as a list beside them, a column
   when wide and a sideways row on a phone; `danger` and `apart` for the section that deletes.
 - **`DateInput`** (new, forms): a day, or with `time` a day and an hour, picked from the app's own calendar

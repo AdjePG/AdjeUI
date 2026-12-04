@@ -14,7 +14,11 @@
     "./toast": "./AdjeUI.LibraryCore/toast.tsx",
     "./PageHeader": "./AdjeUI.LibraryCore/PageHeader.tsx",
     "./rich-text": "./AdjeUI.LibraryCore/rich-text.ts",
-    "./theme.css": "./AdjeUI.LibraryCore/theme.css"
+    "./theme.css": "./AdjeUI.LibraryCore/theme.css",
+    "./tailwind-preset": {
+      "types": "./AdjeUI.LibraryCore/tailwind-preset.d.ts",
+      "default": "./AdjeUI.LibraryCore/tailwind-preset.js"
+    }
   },
   "scripts": {
     "demo": "vite AdjeUI.Demo",
