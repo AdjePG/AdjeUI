@@ -72,9 +72,10 @@ export function Drawer({
     else if (!loading && pendingParts.current.size === 0) setShown(true);
   }, [open, loading, pendingCount]);
   if (!open) return null;
-  // Hidden while it waits; the fade and the slide start the moment it shows.
+  // Hidden while it waits; the fade and the slide start the moment it shows. Transparent, not `invisible`:
+  // an invisible element cannot take focus, so a field's autoFocus inside would be lost.
   return (
-    <div ref={ref} className={`fixed inset-0 z-50 flex justify-end ${shown ? "" : "invisible pointer-events-none"}`} role="dialog" aria-modal="true" aria-busy={!shown || undefined}>
+    <div ref={ref} className={`fixed inset-0 z-50 flex justify-end ${shown ? "" : "opacity-0 pointer-events-none"}`} role="dialog" aria-modal="true" aria-busy={!shown || undefined}>
       <div className={`absolute inset-0 bg-black/50 ${shown ? "drawer-fade" : ""}`} onClick={onClose} />
       <div
         className={`surface relative h-full w-full ${wide ? "sm:w-[640px]" : "sm:w-[440px]"} max-w-full bg-[var(--secondary)] border-l border-[var(--border)] shadow-2xl flex flex-col ${shown ? "drawer-in" : ""}`}
