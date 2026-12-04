@@ -4,7 +4,9 @@ import {
   Button,
   Card,
   ChipEditor,
+  DateInput,
   Field,
+  TimeInput,
   Input,
   PasswordInput,
   Select,
@@ -31,6 +33,7 @@ export function FormsSection() {
   const [price, setPrice] = useState("");
   const [url, setUrl] = useState("");
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("18:30");
   const [tags, setTags] = useState<string[]>(["graphic tee", "funny gift"]);
   const [rich, setRich] = useState(
     "<h2>Simple present</h2><p>We start with the <strong>simple present</strong> and continuous, which is where the mistakes pile up.</p><ul><li><p>Routines: <em>I work</em></p></li><li><p>Right now: <em>I am working</em></p></li></ul>"
@@ -195,13 +198,14 @@ export function FormsSection() {
           </Card>
         </Block>
 
-        <Block name="Sizes (size sm · md · lg): Input, native date, Select and Button measure the same at each size">
+        <Block name="Sizes (size sm · md · lg): Input, DateInput, Select and Button measure the same at each size">
           <div className="flex flex-col gap-2 w-full">
             {(["sm", "md", "lg"] as const).map((s) => (
               <div key={s} className="flex items-center gap-2 w-full flex-wrap">
                 <span className="w-7 text-[11px] font-mono text-muted">{s}</span>
                 <div className="w-40"><Input size={s} placeholder="Text" /></div>
-                <div className="w-40"><Input size={s} type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+                <DateInput size={s} className="w-40" value={date} onChange={setDate} />
+                <TimeInput size={s} value={time} onChange={setTime} />
                 <Select size={s} className="w-40" value="" onChange={() => {}} placeholder="Select…" options={[{ value: "x", label: "Option" }]} />
                 <Button size={s}><Calendar size={s === "lg" ? 16 : 14} /> Button</Button>
               </div>

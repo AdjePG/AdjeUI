@@ -18,6 +18,7 @@ import { useScrollEdges } from "../controls/useScrollEdges";
 export function Carousel({
   children,
   itemWidth = 220,
+  fixed = false,
   label,
   fade = false,
   bleed,
@@ -26,6 +27,8 @@ export function Carousel({
   children: ReactNode;
   /** The smallest an item gets before the row starts scrolling (px). */
   itemWidth?: number;
+  /** Every item exactly `itemWidth`: one alone, or a few, keep that width instead of sharing the whole row. */
+  fixed?: boolean;
   /** What the row is, for screen readers. */
   label?: string;
   /** Fade out the side that has more to see. */
@@ -114,7 +117,7 @@ export function Carousel({
         className="no-scrollbar relative grid grid-flow-col gap-4 overflow-x-auto overflow-y-hidden"
         style={
           {
-            gridAutoColumns: `minmax(${itemWidth}px, 1fr)`,
+            gridAutoColumns: fixed ? `${itemWidth}px` : `minmax(${itemWidth}px, 1fr)`,
             paddingInline: out,
             WebkitMaskImage: mask,
             maskImage: mask,

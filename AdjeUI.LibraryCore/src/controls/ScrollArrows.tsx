@@ -10,7 +10,8 @@ import { useScrollEdges } from "./useScrollEdges";
 //
 //   <ScrollArrows><div className="flex gap-2">...</div></ScrollArrows>
 //
-// The arrows' veil fades into `--scroll-veil` (default: the surface it sits on).
+// The row itself fades out at an end that has more (a mask, not a colour laid over it), so it reads the same on any
+// background, a translucent bar included.
 export function ScrollArrows({
   children,
   className = "",
@@ -29,7 +30,12 @@ export function ScrollArrows({
 
   return (
     <div className={`relative min-w-0 ${className}`}>
-      <div ref={ref} onScroll={measure} className="no-scrollbar overflow-x-auto overscroll-x-contain">
+      <div
+        ref={ref}
+        onScroll={measure}
+        className="no-scrollbar overflow-x-auto overscroll-x-contain"
+        style={left || right ? { maskImage: fade(left, right), WebkitMaskImage: fade(left, right) } : undefined}
+      >
         {children}
       </div>
 
@@ -39,17 +45,17 @@ export function ScrollArrows({
   );
 }
 
-// A bare chevron on a veil fading into the background: the veil already says
-// "more this way", a round button would read as a control of its own.
+// The row fades out over the last 2.5rem of each end that has more.
+function fade(left: boolean, right: boolean): string {
+  return `linear-gradient(to right, ${left ? "transparent 0, #000 2.5rem" : "#000 0"}, ${right ? "#000 calc(100% - 2.5rem), transparent 100%" : "#000 100%"})`;
+}
+
+// A bare chevron where the row fades: the fade already says "more this way", a round button would read as a control
+// of its own.
 function Arrow({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
   const isLeft = side === "left";
   return (
-    <div
-      className={`pointer-events-none absolute inset-y-0 z-10 flex items-stretch ${isLeft ? "left-0 pr-5" : "right-0 pl-5"}`}
-      style={{
-        background: `linear-gradient(to ${isLeft ? "right" : "left"}, var(--scroll-veil, var(--surface-bg, var(--card))) 45%, transparent)`,
-      }}
-    >
+    <div className={`pointer-events-none absolute inset-y-0 z-10 flex items-stretch ${isLeft ? "left-0" : "right-0"}`}>
       <button
         type="button"
         tabIndex={-1}

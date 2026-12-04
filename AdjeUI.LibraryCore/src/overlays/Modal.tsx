@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useRef } from "react";
+import { ReactNode, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { IconButton } from "../controls/IconButton";
@@ -9,7 +9,8 @@ import { useEscape } from "../internal/layers";
 // Centered dialog; full screen on a phone. Drawn on the page's body (as Popover), so a dialog opened from
 // inside a Drawer or any other layer always sits above it. `footer` is the ACTION ZONE: pass
 // it the buttons (create/save/cancel) and they're drawn in their own bar, the
-// same in every dialog. Don't put them in children.
+// same in every dialog. Don't put them in children. With a footer there is no X in the title bar: its Cancel (or Close)
+// is the way out, besides Escape and a click outside; without one, the X is.
 //
 //   <Modal … footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button>
 //                     <Button onClick={save}>Save</Button></>}>
@@ -21,7 +22,7 @@ export function Modal({
   footer,
   wide = false,
   size,
-  scrollBody = false,
+  scrollBody = true,
   bare = false,
 }: {
   open: boolean;
@@ -36,18 +37,21 @@ export function Modal({
   wide?: boolean;
   /** Width: "md" (default), "lg" or "xl" (a page to read inside, such as a document preview). */
   size?: "md" | "lg" | "xl";
-  /** The dialog fits in the window and only its content scrolls, with the
-   *  title and footer staying put. Off by default: the page scrolls instead,
-   *  which keeps menus inside the dialog unclipped. For long lists to pick from. */
+  /** The dialog fits in the window and only its content scrolls, with the title and footer staying put (the
+   *  default; menus and pickers inside are drawn on the body, so nothing clips them). false: the dialog grows with
+   *  its content and the backdrop scrolls instead. */
   scrollBody?: boolean;
   /** Fits in the window like scrollBody, but the body has no padding and
    *  does not scroll: the content lays itself out (a fixed search over a scrolling list). */
   bare?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useEscape(onClose, open, [ref]);
   if (!open || typeof document === "undefined") return null;
   const fit = scrollBody || bare;
+  // A title and buttons only (a confirmation with nothing more to say): no empty band between them.
+  const empty = children == null || children === false || children === "";
   const width = { md: "max-w-lg", lg: "max-w-3xl", xl: "max-w-6xl" }[size ?? (wide ? "lg" : "md")];
   return createPortal(
     <div
@@ -63,6 +67,7 @@ export function Modal({
       }}
       role="dialog"
       aria-modal="true"
+      aria-labelledby={titleId}
     >
       <div
         className={`card w-full ${width} blue-shadow flex flex-col max-sm:max-w-none max-sm:rounded-none max-sm:border-0 ${
@@ -71,13 +76,15 @@ export function Modal({
         }`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] p-5 pb-4">
-          <h3 className="text-lg font-semibold min-w-0">{title}</h3>
-          <IconButton label="Close" onClick={onClose}>
-            <X size={18} />
-          </IconButton>
+        <div className={`flex shrink-0 items-center justify-between p-5 pb-4 ${empty ? "" : "border-b border-[var(--border)]"}`}>
+          <h3 id={titleId} className="text-lg font-semibold min-w-0">{title}</h3>
+          {!footer && (
+            <IconButton label="Close" onClick={onClose}>
+              <X size={18} />
+            </IconButton>
+          )}
         </div>
-        {bare ? (
+        {empty ? null : bare ? (
           <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         ) : scrollBody ? (
           // The bar's 14px gutter is always there, so the right padding is

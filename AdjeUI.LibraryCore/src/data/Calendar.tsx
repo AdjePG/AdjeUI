@@ -84,6 +84,8 @@ export function Calendar({
   loading = false,
   showNavigation = true,
   locale = "en-GB",
+  compact = false,
+  isDisabled,
   className = "",
 }: {
   days?: CalendarDay[];
@@ -108,6 +110,11 @@ export function Calendar({
   showNavigation?: boolean;
   /** For the month's name, the weekdays and the tooltip's date. */
   locale?: string;
+  /** Small square days with only their number: a month to pick a day from (DateInput), not to read. Its title opens
+   *  the months of the year, and those the years, to get far quickly. */
+  compact?: boolean;
+  /** Days that cannot be picked ("YYYY-MM-DD" in, true = dimmed and not clickable). */
+  isDisabled?: (date: string) => boolean;
   className?: string;
 }) {
   const [own, setOwn] = useState(() => firstOfMonth(defaultMonth ?? today));
@@ -115,11 +122,19 @@ export function Calendar({
   const byDate = new Map(days.map((d) => [d.date, d]));
   const todayKey = calendarKey(today);
   const [hover, setHover] = useState<{ key: string; x: number; y: number } | null>(null);
+  // What the compact one shows: the month's days, the year's months, or twelve years.
+  const [view, setView] = useState<"days" | "months" | "years">("days");
+  const year = shown.getFullYear();
+  const dozen = Math.floor(year / 12) * 12;
 
   function go(first: Date) {
     if (month == null) setOwn(first);
     onMonthChange?.(first);
   }
+  // The arrows move by what is on show: a month, a year, twelve years.
+  const by = view === "days" ? { months: 1, label: "month" } : view === "months" ? { months: 12, label: "year" } : { months: 144, label: "years" };
+  const step = (dir: -1 | 1) => go(new Date(year, shown.getMonth() + dir * by.months, 1));
+  const title = view === "days" ? shown.toLocaleDateString(locale, { month: "long", year: "numeric" }) : view === "months" ? String(year) : `${dozen} – ${dozen + 11}`;
 
   // The tooltip follows the pointer, where the eye is; it is drawn on the body, so no card clips it.
   const track = (e: MouseEvent, key: string) => setHover({ key, x: e.clientX, y: e.clientY });
@@ -137,21 +152,38 @@ export function Calendar({
   const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: "short" }).replace(".", ""));
 
   return (
-    <div className={`calendar ${loading ? "is-loading" : ""} ${className}`}>
+    <div className={`calendar ${compact ? "is-compact" : ""} ${loading ? "is-loading" : ""} ${className}`}>
       <div className="calendar__header">
         {showNavigation && (
-          <IconButton label="Previous month" onClick={() => go(new Date(shown.getFullYear(), shown.getMonth() - 1, 1))}>
+          <IconButton label={`Previous ${by.label}`} onClick={() => step(-1)}>
             <ChevronLeft size={16} />
           </IconButton>
         )}
-        <span className="calendar__title">{shown.toLocaleDateString(locale, { month: "long", year: "numeric" })}</span>
+        <span className="calendar__title">
+          {compact ? (
+            <button
+              type="button"
+              className="calendar__title-button"
+              aria-label={view === "days" ? `${title}: choose a month` : view === "months" ? `${title}: choose a year` : title}
+              disabled={view === "years"}
+              onClick={() => setView(view === "days" ? "months" : "years")}
+            >
+              {title}
+            </button>
+          ) : (
+            title
+          )}
+        </span>
         {showNavigation && (
-          <IconButton label="Next month" onClick={() => go(new Date(shown.getFullYear(), shown.getMonth() + 1, 1))}>
+          <IconButton label={`Next ${by.label}`} onClick={() => step(1)}>
             <ChevronRight size={16} />
           </IconButton>
         )}
       </div>
 
+      {/* The months and the years are laid over the days, which keep their room: the box never changes size. */}
+      <div className="calendar__body">
+      <div className={`calendar__days ${view === "days" ? "" : "is-covered"}`} aria-hidden={view !== "days" || undefined}>
       <div className="calendar__weekdays">
         {weekdays.map((w) => (
           <div key={w} className="calendar__weekday">
@@ -164,8 +196,9 @@ export function Calendar({
       <div className="calendar__grid" onMouseLeave={() => setHover(null)}>
         {cells.map(({ d, key, inMonth, day }) => {
           const background = day?.bands?.length ? bandsFill(day.bands, fill) : day?.color ? tint(day.color, fill) : null;
+          const off = !!isDisabled?.(key);
           const props = {
-            className: `calendar__cell ${inMonth ? "" : "is-other-month"} ${key === todayKey ? "is-today" : ""} ${key === selected ? "is-selected" : ""}`,
+            className: `calendar__cell ${inMonth ? "" : "is-other-month"} ${key === todayKey ? "is-today" : ""} ${key === selected ? "is-selected" : ""} ${off ? "is-disabled" : ""}`,
             "data-filled": background ? "" : undefined,
             style: background ? ({ "--calendar-fill": background } as CSSProperties) : undefined,
             "aria-label": d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
@@ -187,6 +220,8 @@ export function Calendar({
               key={key}
               type="button"
               aria-pressed={key === selected}
+              aria-current={key === todayKey ? "date" : undefined}
+              disabled={off}
               onClick={() => {
                 onSelect(key);
                 if (!inMonth) go(firstOfMonth(d));
@@ -201,6 +236,39 @@ export function Calendar({
             </div>
           );
         })}
+      </div>
+      </div>
+      {view !== "days" && (
+        <div className="calendar__picks">
+          {view === "months"
+            ? Array.from({ length: 12 }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`calendar__pick ${i === shown.getMonth() ? "is-selected" : ""} ${year === today.getFullYear() && i === today.getMonth() ? "is-today" : ""}`}
+                  onClick={() => {
+                    go(new Date(year, i, 1));
+                    setView("days");
+                  }}
+                >
+                  {new Date(2024, i, 1).toLocaleDateString(locale, { month: "long" })}
+                </button>
+              ))
+            : Array.from({ length: 12 }, (_, i) => dozen + i).map((y) => (
+                <button
+                  key={y}
+                  type="button"
+                  className={`calendar__pick ${y === year ? "is-selected" : ""} ${y === today.getFullYear() ? "is-today" : ""}`}
+                  onClick={() => {
+                    go(new Date(y, shown.getMonth(), 1));
+                    setView("months");
+                  }}
+                >
+                  {y}
+                </button>
+              ))}
+        </div>
+      )}
       </div>
 
       {hover &&

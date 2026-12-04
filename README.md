@@ -261,9 +261,46 @@ Since then, without a new number:
 
 - **`SectionNav`** (new, layout): a settings page's sections as a list beside them, a column
   when wide and a sideways row on a phone; `danger` and `apart` for the section that deletes.
+- **`DateInput`** (new, forms): a day, or with `time` a day and an hour, picked from the app's own calendar
+  instead of the browser's: the trigger measures like Input and Select, the month opens in a Popover (a bottom
+  sheet on a phone), its title opens the months and then the years. Its value is the native inputs'
+  ("2026-11-22", "2026-11-22T23:59"), so it replaces `<Input type="date">` as it is; `min`, `max` and
+  `isDisabled` say which days cannot be picked, `clearable` adds a Clear. **`TimeInput`** (new, forms): an hour
+  from two lists, hours and minutes (`minuteStep`, 5 by default). **`Calendar` takes `compact`** (small square
+  days with only their number, the picked one in the app's gradient even in a neighbouring month's corner, today
+  in pink; its title opens the months, with their full names, and the years, laid over the days so the box keeps
+  its size) **and `isDisabled`** (days dimmed and not clickable).
+- **`SideNav` never scrolls its items:** when they do not fit the height (a short window, many items) it shows as
+  many as fit, the current one always among them, and a last «More» row (⋯) opens the rest in a panel beside the
+  rail; collapsed, the same with icons. «More» and «Collapse» never shrink: on a window too short even for one row,
+  the rail scrolls. The rail is never taller than the window (`.app-shell > nav` has
+  `min-height: 0`), so its bottom zone is never cut. On a phone its panel is as wide as the desktop rail (232px,
+  85% of the screen at most) instead of 280px.
+- **No width falls between phone and desktop:** the phone queries (`theme.css`, `MOBILE_QUERY`, Popover's sheet) are
+  now exactly the complement of the desktop ones (`not all and (min-width: …)`). On a 1.5x screen a window can be
+  767.3px wide, which matched neither `max-width: 767px` nor `min-width: 768px`, and the side nav lost its size.
+- **`Popover` takes `placement="right"`:** beside the trigger (on its left when there is no room), top edges
+  aligned.
+- **`Carousel` takes `fixed`:** every item exactly `itemWidth`, so one alone (or a few) keeps that width instead of
+  sharing the whole row.
+- **`SectionNav` takes `column`:** a column (true) or a row (false) whatever the screen, for a page that measures its
+  own room (a narrow window with a side bar open); left out, the screen decides as before (a column from md up).
+- **`Select` takes `searchable`:** a search box at the top of the list, focused as it opens, that narrows the
+  options as you type (accents and case do not matter); Enter picks the only one left. For long lists (tags, people).
+- **`ScrollArrows` fades the row itself** (a mask) instead of laying a colour over it, so it reads the same on any
+  background, a translucent bar included; `--scroll-veil` is gone.
+- **`Modal` with no children** draws no empty body: a confirmation with nothing more to say is its title and buttons.
+- **`Modal` with a `footer` has no X** in its title bar: its Cancel or Close is the way out (with Escape and a click
+  outside); the X stays on a dialog with no buttons.
+- **`Modal` scrolls inside by default:** `scrollBody` now defaults to `true`, so a long dialog keeps its title and
+  footer and scrolls its body, never the page behind it (menus and pickers inside are drawn on the body, so
+  nothing clips them); `scrollBody={false}` keeps the old growing dialog. The dialog is named by its title
+  (`aria-labelledby`).
+- **`SectionNav` on a phone:** its row has an arrow at each end that has more (ScrollArrows) and brings the open
+  section into view; it takes `style`. **`OverlayScrollbar`** starts its track under a bar marked `data-pinned` (SectionNav is) when it is stuck right under the page header, so the thumb never runs over it.
 - **`Field` takes `layout`:** `"row"` puts the label on the left and the control on the right
   (stacked again on a phone), as a settings page lists its fields; `"toggle"` keeps a Switch
-  at the end of its label.
+  at the end of its label, the row as tall as a field.
 - **The closed mobile `SideNav` casts no shadow:** only while it is open or sliding; closed,
   off the left edge, its shadow fell over the page.
 - **`Table` takes `scrollY`:** its own box scrolls down as well as sideways, with the

@@ -5,12 +5,15 @@
 //   menu    → the navigation items (scrolls if they don't fit)
 //   bottom  → anything: usually the user (SideNavUser) and their stuff
 //
+// Items that do not fit the height (a short window, many items) are not
+// scrolled: the menu shows as many as fit, the current one always among them,
+// and a last "More" row opens the rest in a panel beside the rail.
 // Desktop (≥ md): 232px rail on the left (.app-shell layout), which can be
 // COLLAPSED to icons only (73px); the preference is remembered. Every row is
 // 48px (px-2 py-2 around a 32px icon slot) with the same 12px rail padding,
 // so the icon does not move when collapsing; labels fade out. When compact,
 // top/bottom show `topCompact` / `bottomCompact` if given.
-// Mobile (< md): off-canvas on the left, opened with the hamburger PageHeader
+// Mobile (< md): off-canvas on the left (as wide as the rail), opened with the hamburger PageHeader
 // draws when a SideNav is mounted; closed on navigation, X, Escape or backdrop.
 //
 //   <SideNav
@@ -20,8 +23,8 @@
 //     LinkComponent={Link}                       // next/link
 //     bottom={<SideNavUser name="Adrià" items={[…]} />}
 //   />
-import { ElementType, ReactNode, useEffect, useRef, type ComponentPropsWithoutRef } from "react";
-import { ChevronsLeft, ChevronsRight, ChevronsUpDown, X } from "lucide-react";
+import { ElementType, ReactNode, useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { ChevronsLeft, ChevronsRight, ChevronsUpDown, MoreHorizontal, X } from "lucide-react";
 import { sideNavState, useIsMobile, useSideNavCompact, useSideNavState } from "./sideNavState";
 import { Popover } from "../overlays/Popover";
 import { Menu, type MenuItem } from "../overlays/Menu";
@@ -75,6 +78,40 @@ function RailRow<C extends ElementType = "button">({
 
 const ICON_SLOT = "relative inline-flex items-center justify-center w-8 h-8 shrink-0";
 
+/** A rail row's height (a 32px icon slot and py-2) and the gap between rows (gap-1). */
+const ROW = 48;
+const ROW_GAP = 4;
+
+/**
+ * How many rows the menu has room for, read from its list (it takes the rail's free height): again whenever that
+ * height changes. Before it is measured, all of them.
+ */
+function useRowsThatFit(list: HTMLElement | null): number {
+  const [rows, setRows] = useState(Infinity);
+  useEffect(() => {
+    if (!list) return;
+    const measure = () => setRows(Math.max(1, Math.floor((list.clientHeight + ROW_GAP) / (ROW + ROW_GAP))));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [list]);
+  return rows;
+}
+
+/**
+ * The items on show and the ones behind "More": as many as fit, the last row being "More" when some do not, and the
+ * current item always on show (in the last place left when it would have been hidden).
+ */
+function splitItems<T extends { href: string }>(items: T[], rows: number, activeHref: string | undefined): { shown: T[]; hidden: T[] } {
+  if (items.length <= rows) return { shown: items, hidden: [] };
+  const room = rows - 1;
+  let shown = items.slice(0, room);
+  const active = items.find((it) => it.href === activeHref);
+  if (active && room > 0 && !shown.includes(active)) shown = [...shown.slice(0, room - 1), active];
+  return { shown, hidden: items.filter((it) => !shown.includes(it)) };
+}
+
 export function SideNav({
   top,
   topCompact,
@@ -123,6 +160,27 @@ export function SideNav({
     .map((item) => item.href)
     .filter((href) => matches(activePath, href))
     .sort((a, b) => b.length - a.length)[0];
+  const [list, setList] = useState<HTMLUListElement | null>(null);
+  const { shown, hidden } = splitItems(items, useRowsThatFit(list), activeHref);
+  const itemRow = (item: (typeof items)[number], rowCompact: boolean, onPick: () => void) => {
+    const active = item.href === activeHref;
+    return (
+      <li key={item.href}>
+        <RailRow
+          as={A}
+          href={item.href}
+          aria-current={active ? "page" : undefined}
+          title={rowCompact ? item.label : undefined}
+          onClick={onPick}
+          compact={rowCompact}
+          active={active}
+          className={`text-sm ${active ? "font-semibold" : ""}`}
+          icon={<span className={`${ICON_SLOT} rounded-lg transition ${active ? "bg-app-gradient text-white blue-shadow" : ""}`}>{item.icon}</span>}
+          label={item.label}
+        />
+      </li>
+    );
+  };
 
   useEffect(() => {
     sideNavState.mount();
@@ -162,7 +220,7 @@ export function SideNav({
     <>
       <nav
         ref={navRef}
-        className="sidenav h-full flex flex-col bg-[var(--secondary)] border-r border-[var(--border)] px-3 py-4 gap-3"
+        className="sidenav h-full min-h-0 custom-scrollbar scroll-no-gutter flex flex-col bg-[var(--secondary)] border-r border-[var(--border)] px-3 py-4 gap-3"
         data-open={open || undefined}
         data-moving={moving || undefined}
         data-collapsed={collapsed || undefined}
@@ -177,27 +235,42 @@ export function SideNav({
           </div>
         )}
 
-        {/* No reserved gutter: the rows line up with the other zones. */}
-        <ul className="flex-1 min-h-0 custom-scrollbar scroll-no-gutter flex flex-col gap-1 list-none m-0 p-0">
-          {items.map((item) => {
-            const active = item.href === activeHref;
-            return (
-              <li key={item.href}>
-                <RailRow
-                  as={A}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  title={compact ? item.label : undefined}
-                  onClick={sideNavState.close}
-                  compact={compact}
-                  active={active}
-                  className={`text-sm ${active ? "font-semibold" : ""}`}
-                  icon={<span className={`${ICON_SLOT} rounded-lg transition ${active ? "bg-app-gradient text-white blue-shadow" : ""}`}>{item.icon}</span>}
-                  label={item.label}
-                />
-              </li>
-            );
-          })}
+        {/* The free height, holding the rows that fit; the rest behind "More". Never less than one row, so "More" is
+            always whole; on a window too short even for that, the rail scrolls rather than squash a row. */}
+        <ul ref={setList} className="flex-1 min-h-12 overflow-hidden flex flex-col gap-1 list-none m-0 p-0">
+          {shown.map((item) => itemRow(item, compact, sideNavState.close))}
+          {hidden.length > 0 && (
+            <li>
+              <Popover
+                placement="right"
+                width={232}
+                sheet={false}
+                trigger={({ open: more, toggle }) => (
+                  <RailRow
+                    onClick={toggle}
+                    aria-expanded={more}
+                    title={compact ? "More" : undefined}
+                    compact={compact}
+                    active={more}
+                    className="text-sm text-muted hover:text-[var(--foreground)]"
+                    icon={<span className={ICON_SLOT}><MoreHorizontal size={18} /></span>}
+                    label="More"
+                  />
+                )}
+              >
+                {({ close }) => (
+                  <ul className="flex flex-col gap-1 list-none m-0 p-2">
+                    {hidden.map((item) =>
+                      itemRow(item, false, () => {
+                        close();
+                        sideNavState.close();
+                      }),
+                    )}
+                  </ul>
+                )}
+              </Popover>
+            </li>
+          )}
         </ul>
 
         {collapsible && (
@@ -207,7 +280,7 @@ export function SideNav({
             title={collapsed ? "Expand menu" : "Collapse menu"}
             aria-pressed={collapsed}
             compact={compact}
-            className="max-md:hidden text-muted hover:text-[var(--foreground)] text-[12px]"
+            className="max-md:hidden shrink-0 text-muted hover:text-[var(--foreground)] text-[12px]"
             icon={<span className={ICON_SLOT}>{collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}</span>}
             label="Collapse"
           />

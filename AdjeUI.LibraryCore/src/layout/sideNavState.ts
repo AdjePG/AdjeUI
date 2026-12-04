@@ -14,7 +14,8 @@ type State = { mounted: number; open: boolean; collapsed: boolean; moving: boole
 
 const STORAGE_KEY = "adjeui.sidenav.collapsed";
 /** = Tailwind's md breakpoint. */
-export const MOBILE_QUERY = "(max-width: 767px)";
+// Exactly what (min-width: 768px) is not, so a fractional width (767.3px) is never in neither.
+export const MOBILE_QUERY = "not all and (min-width: 768px)";
 
 let state: State = { mounted: 0, open: false, collapsed: false, moving: false };
 const listeners = new Set<() => void>();

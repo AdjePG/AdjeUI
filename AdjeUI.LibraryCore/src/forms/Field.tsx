@@ -110,7 +110,7 @@ export function Field({
         {help && <HelpTip>{help}</HelpTip>}
         {right && <span className="ml-auto">{right}</span>}
       </span>
-      {stacked ? control : <div className={`flex min-w-0 flex-col gap-1 ${layout === "toggle" ? "shrink-0 items-end" : ""}`}>{control}</div>}
+      {stacked ? control : <div className={`flex min-w-0 flex-col gap-1 ${layout === "toggle" ? "min-h-[var(--control-h)] shrink-0 items-end justify-center" : ""}`}>{control}</div>}
     </Tag>
   );
 }
@@ -118,5 +118,6 @@ export function Field({
 const LAYOUT = {
   stacked: "flex flex-col gap-1",
   row: "grid gap-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-center sm:gap-x-6",
+  // As tall as a field, so a Switch row matches the input rows beside it.
   toggle: "flex items-center justify-between gap-4",
 } as const;

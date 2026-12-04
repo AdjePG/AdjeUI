@@ -1,7 +1,7 @@
 // AdjeUI main barrel. One component (or tight family) per file, by category:
 //   primitives/  surfaces and basic pieces (Card, Pill, Overline, IconChip, Avatar, Empty, Skeleton, Spinner, CodeBlock)
 //   controls/    buttons and toggles (Button, IconButton, PlainButton, Segmented, Tabs, Switch, ChoiceOption, ScrollArrows, Toolbar)
-//   forms/       Field, Input, PasswordInput, Textarea, Select, ChipEditor, validation
+//   forms/       Field, Input, PasswordInput, Textarea, Select, DateInput, TimeInput, ChipEditor, validation
 //   overlays/    layers (Modal, Drawer, ConfirmDialog, HelpTip, Toast, Popover, Menu, useShortcuts)
 //   data/        Stat, ProgressBar, Pagination, Table, Calendar
 //   layout/      PageHeader, SectionTitle, SectionNav, Collapsible, Carousel, SideNav family, OverlayScrollbar, useTheme
@@ -37,6 +37,8 @@ export { Toolbar, type ToolbarItem } from "./controls/Toolbar";
 export { Field, useFieldInvalid, useFieldControlId, useFieldLabelId } from "./forms/Field";
 export { Input, PasswordInput, Textarea, inputCls, INPUT_SIZES } from "./forms/Input";
 export { Select, type SelectOption } from "./forms/Select";
+export { DateInput } from "./forms/DateInput";
+export { TimeInput } from "./forms/TimeInput";
 export { ChipEditor } from "./forms/ChipEditor";
 export { useFormErrors, rules, type RuleResult } from "./forms/validation";
 

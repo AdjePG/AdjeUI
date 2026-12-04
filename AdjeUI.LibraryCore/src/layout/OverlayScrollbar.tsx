@@ -26,16 +26,26 @@ type Box = { top: number; left: number; height: number } | null;
 // on every scroll frame).
 type Track = { top: number; height: number; left: number; hidden: boolean };
 
-// What is pinned to the top of the box (the page header): the track starts
-// below it. Read from the layout, not from where it is drawn, so a header
-// still moving in with its page does not count as lower.
+// What is pinned to the top of the box (the page header, and a bar marked
+// `data-pinned` stuck right under it, as a settings page's sections on a
+// phone): the track starts below it. Read from the layout, not from where it
+// is drawn, so a header still moving in with its page does not count as lower.
 function stickyTop(el: HTMLElement): number {
+  let top = 0;
   for (const h of Array.from(el.querySelectorAll<HTMLElement>("header"))) {
     const cs = getComputedStyle(h);
     if (cs.position !== "sticky" || parseFloat(cs.top) !== 0 || !h.offsetHeight) continue;
-    if (scrollBox(h, el) === el) return h.offsetHeight;
+    if (scrollBox(h, el) === el) {
+      top = h.offsetHeight;
+      break;
+    }
   }
-  return 0;
+  if (!top) return 0;
+  for (const bar of Array.from(el.querySelectorAll<HTMLElement>("[data-pinned]"))) {
+    const cs = getComputedStyle(bar);
+    if (cs.position === "sticky" && Math.abs(parseFloat(cs.top) - top) < 1 && bar.offsetHeight && scrollBox(bar, el) === el) return top + bar.offsetHeight;
+  }
+  return top;
 }
 
 // Whether a finite CSS animation is running inside the box (a page fading

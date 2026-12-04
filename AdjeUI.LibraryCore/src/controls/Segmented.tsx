@@ -45,7 +45,7 @@ export function Segmented<T extends string = string>({
       role="group"
       aria-labelledby={labelId}
       // The arrows' veil takes the control's own fill.
-      className={`inline-flex max-w-full shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--field-bg,var(--background))] [--scroll-veil:var(--field-bg,var(--background))] ${t.radius} ${t.text} ${className}`}
+      className={`inline-flex max-w-full shrink-0 overflow-hidden border border-[var(--border)] bg-[var(--field-bg,var(--background))] ${t.radius} ${t.text} ${className}`}
     >
       <ScrollArrows step={120} className="w-full">
         <div className="flex w-max">

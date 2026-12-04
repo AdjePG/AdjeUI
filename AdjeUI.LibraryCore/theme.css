@@ -117,6 +117,7 @@ body {
 
 .app-shell > nav {
   grid-area: nav;
+  min-height: 0; /* never taller than the window: what does not fit goes behind More */
 }
 .app-shell > main {
   grid-area: content;
@@ -441,7 +442,9 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 /* Mobile (< md, 768px = Tailwind's md breakpoint): the SideNav hides to the
    left (off-canvas) and opens with the PageHeader hamburger. The content
    takes the full width. */
-@media (max-width: 767px) {
+/* Exactly what (min-width: 768px) is not: with a fractional width (767.3px on a 1.5x screen) a max-width: 767px
+   query and the desktop one would both miss, leaving the nav with neither size. */
+@media not all and (min-width: 768px) {
   body {
     overflow: auto;
   }
@@ -455,7 +458,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     top: 0;
     bottom: 0;
     left: 0;
-    width: min(280px, 85vw);
+    width: min(232px, 85vw); /* the desktop rail's width: on a small screen it covers no more of the page */
     height: 100dvh;
     z-index: 60;
     transform: translateX(-100%);
@@ -593,6 +596,111 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .calendar.is-loading {
   opacity: 0.6;
   pointer-events: none;
+}
+/* Compact: a month to pick a day from (DateInput). Small square days with only their number; the picked one filled. */
+.calendar.is-compact {
+  min-width: 16rem;
+}
+.calendar.is-compact .calendar__title {
+  font-size: 0.9375rem;
+}
+.calendar.is-compact .calendar__grid {
+  grid-auto-rows: 2.25rem;
+  gap: 0.125rem;
+}
+.calendar.is-compact .calendar__cell {
+  justify-content: center;
+  padding: 0;
+}
+.calendar.is-compact .calendar__day {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.calendar.is-compact .calendar__content,
+.calendar.is-compact .calendar__badges {
+  display: none;
+}
+.calendar.is-compact .calendar__cell.is-selected {
+  background: var(--app-gradient);
+  color: #fff;
+}
+.calendar.is-compact .calendar__cell.is-selected::before {
+  border-color: transparent;
+}
+.calendar.is-compact .calendar__cell.is-today:not(.is-selected) {
+  color: var(--accent-pink);
+}
+/* The picked day stays as clear in a neighbouring month's corner. */
+.calendar.is-compact .calendar__cell.is-selected.is-other-month .calendar__day {
+  color: #fff;
+  opacity: 1;
+}
+.calendar__cell.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+button.calendar__cell.is-disabled {
+  cursor: not-allowed;
+}
+.calendar__cell.is-disabled:hover {
+  background: transparent;
+}
+/* The compact one's title opens its months, and those its years. */
+.calendar__title-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.calendar__title-button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.calendar__title-button:disabled {
+  cursor: default;
+}
+.calendar__body {
+  position: relative;
+}
+.calendar__days.is-covered {
+  visibility: hidden;
+}
+.calendar__picks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.calendar__pick {
+  height: 100%;
+  border: none;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.calendar__pick:hover {
+  background: var(--hover);
+}
+.calendar__pick.is-today {
+  box-shadow: inset 0 0 0 2px var(--accent-pink);
+}
+.calendar__pick.is-selected {
+  background: var(--app-gradient);
+  color: #fff;
+  box-shadow: none;
 }
 .calendar__header {
   display: flex;

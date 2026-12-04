@@ -15,11 +15,13 @@ import { useMediaQuery } from "../internal/useMediaQuery";
 //
 // The panel is portalled into <body> with a fixed position computed from the
 // trigger, so no overflow container clips it; it follows scrolls and resizes
-// and opens upwards when it does not fit below. On a phone it becomes a
+// and opens upwards when it does not fit below. `placement="right"` opens it
+// beside the trigger (on its left when there is no room), top edges aligned. On a phone it becomes a
 // BOTTOM SHEET (full width, over a scrim): anchoring needs a pointer that can
 // aim and room around the trigger, and a thumb has neither.
 
-const SHEET_QUERY = "(max-width: 639.98px)";
+// Exactly what (min-width: 640px) is not: no fractional width falls between the two.
+const SHEET_QUERY = "not all and (min-width: 640px)";
 
 export function Popover({
   trigger,
@@ -34,8 +36,8 @@ export function Popover({
 }: {
   trigger: (p: { open: boolean; toggle: () => void; close: () => void }) => ReactNode;
   children: ReactNode | ((p: { close: () => void }) => ReactNode);
-  /** Preferred side; it flips when there is no room. */
-  placement?: "top" | "bottom";
+  /** Preferred side; it flips when there is no room. "right": beside the trigger, top edges aligned. */
+  placement?: "top" | "bottom" | "right";
   /** "stretch" = same width as the trigger. */
   align?: "start" | "end" | "stretch";
   /** Fixed panel width (px); overrides align="stretch". */
@@ -66,6 +68,17 @@ export function Popover({
     const panelWidth = width ?? (align === "stretch" ? r.width : panel.offsetWidth);
     const margin = 6;
     const gap = 8;
+
+    // Beside the trigger: on its right, or its left when that does not fit; its top level with the trigger's, kept
+    // inside the window.
+    if (placement === "right") {
+      const w = width ?? panel.offsetWidth;
+      const onRight = r.right + gap + w <= window.innerWidth - gap;
+      const sideLeft = onRight ? r.right + gap : Math.max(gap, r.left - gap - w);
+      const sideTop = Math.max(gap, Math.min(r.top, window.innerHeight - gap - height));
+      setPos((p) => (p && p.top === sideTop && p.left === sideLeft && p.width === width ? p : { top: sideTop, left: sideLeft, width }));
+      return;
+    }
 
     // Vertical: the preferred side if it fits; else the other; else whichever has more room.
     const fitsBelow = r.bottom + margin + height <= window.innerHeight - gap;

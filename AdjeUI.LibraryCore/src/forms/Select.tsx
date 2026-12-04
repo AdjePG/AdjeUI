@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import { useFieldErrorId, useFieldInvalid, useFieldLabelId } from "./Field";
 import { INPUT_SIZES } from "./Input";
 import type { ControlSize } from "../controls/Button";
@@ -11,8 +11,45 @@ import { Popover } from "../overlays/Popover";
 // --control-h-* like Input and Button; the list opens in a Popover, so no
 // overflow parent clips it. Inside a <Field error="…"> it turns red on its own.
 // Every option is one template, [icon] label [check]: as soon as one option
-// has an icon, every row keeps the slot so the labels line up.
+// has an icon, every row keeps the slot so the labels line up. `searchable`
+// puts a search box over a long list (accents and case do not matter).
 export type SelectOption<T extends string = string> = { value: T; label: string; icon?: ReactNode };
+
+// The search over a searchable list. The panel is hidden until it is placed, and a hidden field takes no focus:
+// it is focused two frames after it opens, once it shows.
+function SearchBox({ value, onChange, onEnter }: { value: string; onChange: (v: string) => void; onEnter: () => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => ref.current?.focus());
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
+  return (
+    // Stays at the top while the options scroll under it.
+    <div className="sticky top-0 z-10 -mx-1 -mt-1 border-b border-[var(--border)] bg-[var(--card)] p-1.5">
+      <label className="flex items-center gap-2 rounded-lg bg-[var(--field-bg,var(--background))] px-2.5">
+        <Search size={14} className="shrink-0 text-muted" />
+        <input
+          ref={ref}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && onEnter()}
+          placeholder="Search"
+          aria-label="Search the options"
+          className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none"
+        />
+      </label>
+    </div>
+  );
+}
+
+// "Árbol" matches "arbol": lower case, without accents.
+const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** The icon slot: one fixed box, so every row starts its label at the same x. */
 function OptionIcon({ icon, on }: { icon?: ReactNode; on: boolean }) {
@@ -36,6 +73,7 @@ export function Select<T extends string = string>({
   placeholder,
   invalid,
   size = "md",
+  searchable = false,
 }: {
   value: T;
   onChange: (v: T) => void;
@@ -47,8 +85,12 @@ export function Select<T extends string = string>({
   /** Red border; inside a Field with `error` it is set automatically. */
   invalid?: boolean;
   size?: ControlSize;
+  /** A search box over the options, for a long list (tags, people…). */
+  searchable?: boolean;
 }) {
   const fieldInvalid = useFieldInvalid();
+  const [query, setQuery] = useState("");
+  const shown = searchable && query.trim() ? options.filter((o) => fold(o.label).includes(fold(query.trim()))) : options;
   const labelId = useFieldLabelId();
   const errorId = useFieldErrorId();
   const bad = invalid ?? fieldInvalid;
@@ -75,7 +117,10 @@ export function Select<T extends string = string>({
           aria-labelledby={labelId ? `${labelId} ${triggerId}` : undefined}
           aria-describedby={errorId}
           aria-invalid={bad || undefined}
-          onClick={toggle}
+          onClick={() => {
+            setQuery("");
+            toggle();
+          }}
           className={`flex w-full items-center justify-between gap-2 border bg-[var(--field-bg,var(--background))] transition ${INPUT_SIZES[size]} ${
             bad
               ? "border-[var(--negative)]"
@@ -95,7 +140,20 @@ export function Select<T extends string = string>({
       {({ close }) => (
         // 4px between options, as in Menu.
         <div className="flex flex-col gap-1 p-1">
-          {options.map((o) => {
+          {searchable && (
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              // Enter picks the only option left.
+              onEnter={() => {
+                if (shown.length !== 1) return;
+                onChange(shown[0].value);
+                close();
+              }}
+            />
+          )}
+          {searchable && !shown.length && <p className="px-2.5 py-1.5 text-sm text-muted">No match</p>}
+          {shown.map((o) => {
             const on = o.value === value;
             return (
               <button
