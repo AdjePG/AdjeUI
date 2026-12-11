@@ -1,40 +1,43 @@
 // AdjeUI main barrel. One component (or tight family) per file, by category:
-//   primitives/  surfaces and basic pieces (Card, Pill, Overline, IconChip, Avatar, Empty, Skeleton, Spinner, CodeBlock)
+//   primitives/  surfaces and basic pieces (Card, Floating, Pill, Overline, IconChip, Avatar, Empty, Skeleton, Spinner, CodeBlock)
+//                every component that shows data has a <Name>Skeleton beside it, in its own file
 //   controls/    buttons and toggles (Button, IconButton, PlainButton, Segmented, Tabs, Switch, ChoiceOption, ScrollArrows, Toolbar)
 //   forms/       Field, Input, PasswordInput, Textarea, Select, DateInput, TimeInput, ChipEditor, validation
 //   overlays/    layers (Modal, Drawer, ConfirmDialog, HelpTip, Toast, Popover, Menu, useShortcuts)
 //   data/        Stat, ProgressBar, Pagination, Table, Calendar
-//   layout/      PageHeader, SectionTitle, SectionNav, Collapsible, Carousel, SideNav family, OverlayScrollbar, useTheme
+//   layout/      PageHeader, SectionTitle, SectionNav, Collapsible, Carousel, SideNav family, OverlayScrollbar, useTheme,
+//                skeletons of the layouts apps repeat (list row, banner card, page)
 //   tokens/      fixed palette (15 colours x 10 shades) and tone colours
 //   internal/    private helpers, not exported
 // Rich text lives in its own entrypoint: "adje-shared-ui/rich-text".
 
 // primitives
-export { Card } from "./primitives/Card";
-export { IconChip } from "./primitives/IconChip";
-export { Pill } from "./primitives/Pill";
+export { Card, CardSkeleton } from "./primitives/Card";
+export { Floating, floatingCls, type FloatingSize } from "./primitives/Floating";
+export { IconChip, IconChipSkeleton } from "./primitives/IconChip";
+export { Pill, PillSkeleton } from "./primitives/Pill";
 export { Overline, overlineCls } from "./primitives/Overline";
-export { Avatar, AvatarStack, initials, type AvatarProps, type AvatarSize } from "./primitives/Avatar";
+export { Avatar, AvatarStack, AvatarSkeleton, AvatarStackSkeleton, initials, type AvatarProps, type AvatarSize } from "./primitives/Avatar";
 export { Empty } from "./primitives/Empty";
-export { Skeleton } from "./primitives/Skeleton";
+export { Skeleton, TextSkeleton } from "./primitives/Skeleton";
 export { Spinner } from "./primitives/Spinner";
-export { CodeBlock } from "./primitives/CodeBlock";
+export { CodeBlock, CodeBlockSkeleton } from "./primitives/CodeBlock";
 export { tokenize, splitLines, type Token, type TokenType } from "./primitives/highlight";
 
 // controls
-export { Button, type ButtonVariant, type ControlSize } from "./controls/Button";
+export { Button, ControlSkeleton, type ButtonVariant, type ControlSize } from "./controls/Button";
 export { IconButton } from "./controls/IconButton";
 export { PlainButton } from "./controls/PlainButton";
 export { Segmented, type SegmentedOption } from "./controls/Segmented";
-export { Tabs } from "./controls/Tabs";
-export { Switch, type SwitchSize } from "./controls/Switch";
-export { ChoiceOption, ChoiceMark, type ChoiceSize, type ChoiceTone } from "./controls/Choice";
+export { Tabs, TabsSkeleton } from "./controls/Tabs";
+export { Switch, SwitchSkeleton, type SwitchSize } from "./controls/Switch";
+export { ChoiceOption, ChoiceOptionSkeleton, ChoiceMark, type ChoiceSize, type ChoiceTone } from "./controls/Choice";
 export { ScrollArrows } from "./controls/ScrollArrows";
 export { useScrollEdges } from "./controls/useScrollEdges";
 export { Toolbar, type ToolbarItem } from "./controls/Toolbar";
 
 // forms
-export { Field, useFieldInvalid, useFieldControlId, useFieldLabelId } from "./forms/Field";
+export { Field, FieldSkeleton, useFieldInvalid, useFieldControlId, useFieldLabelId } from "./forms/Field";
 export { Input, PasswordInput, Textarea, inputCls, INPUT_SIZES } from "./forms/Input";
 export { Select, type SelectOption } from "./forms/Select";
 export { DateInput } from "./forms/DateInput";
@@ -61,17 +64,18 @@ export {
 } from "./overlays/shortcuts";
 
 // data
-export { Stat } from "./data/Stat";
-export { ProgressBar } from "./data/ProgressBar";
-export { Pagination } from "./data/Pagination";
-export { Table } from "./data/Table";
+export { Stat, StatSkeleton } from "./data/Stat";
+export { ProgressBar, ProgressBarSkeleton } from "./data/ProgressBar";
+export { Pagination, PaginationSkeleton } from "./data/Pagination";
+export { Table, TableSkeleton } from "./data/Table";
 export { Calendar, CalendarTipRow, type CalendarDay, type CalendarBadge, type CalendarLegendItem } from "./data/Calendar";
 export { calendarKey, type CalendarBand } from "./data/calendarDays";
 
 // layout
 export { Carousel } from "./layout/Carousel";
-export { PageHeader } from "./layout/PageHeader";
-export { SectionTitle } from "./layout/SectionTitle";
+export { PageHeader, PageHeaderSkeleton } from "./layout/PageHeader";
+export { SectionTitle, SectionTitleSkeleton } from "./layout/SectionTitle";
+export { ListRowSkeleton, ListSkeleton, BannerCardSkeleton, PageSkeleton } from "./layout/LayoutSkeletons";
 export { SectionNav, type SectionNavItem } from "./layout/SectionNav";
 export { Collapsible } from "./layout/Collapsible";
 export { SideNav, SideNavBrand, SideNavButton, SideNavUser, SideNavAction } from "./layout/SideNav";

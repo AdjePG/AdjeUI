@@ -22,12 +22,13 @@ import {
   PageHeader,
   Pill,
   SideNav,
+  Switch,
   ToastProvider,
   palette,
   useTheme,
   useToast,
 } from "../AdjeUI.LibraryCore/src";
-import { SITES } from "./common";
+import { SITES, SkeletonsContext } from "./common";
 import { TokensSection } from "./sections/Tokens";
 import { PrimitivesSection } from "./sections/Primitives";
 import { ControlsSection } from "./sections/Controls";
@@ -66,6 +67,7 @@ function Showcase() {
   const { cycleTheme, themeLabel, ThemeIcon } = useTheme("adjeui-demo-theme");
   const [active, setActive] = useState(() => (typeof location !== "undefined" && location.hash.slice(1)) || "tokens");
   const [site, setSite] = useState("academy");
+  const [skeletons, setSkeletons] = useState(false);
 
   // The visible section sets the active menu item.
   useEffect(() => {
@@ -137,21 +139,29 @@ function Showcase() {
           icon={<Sparkles size={17} />}
           title="AdjeUI"
           actions={
-            <Button variant="outline" size="sm" onClick={cycleTheme} title="Switch theme (useTheme)">
-              <ThemeIcon size={14} /> {themeLabel}
-            </Button>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5 text-[13px] text-muted">
+                <span className="max-sm:hidden">Skeletons</span>
+                <Switch checked={skeletons} onChange={setSkeletons} label="Show every skeleton" />
+              </span>
+              <Button variant="outline" size="sm" onClick={cycleTheme} title="Switch theme (useTheme)">
+                <ThemeIcon size={14} /> {themeLabel}
+              </Button>
+            </div>
           }
         />
 
-        <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-5 flex flex-col gap-8">
-          <TokensSection />
-          <PrimitivesSection />
-          <ControlsSection />
-          <FormsSection />
-          <OverlaysSection />
-          <DataSection />
-          <LayoutSection />
-        </div>
+        <SkeletonsContext.Provider value={skeletons}>
+          <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-5 flex flex-col gap-8">
+            <TokensSection />
+            <PrimitivesSection />
+            <ControlsSection />
+            <FormsSection />
+            <OverlaysSection />
+            <DataSection />
+            <LayoutSection />
+          </div>
+        </SkeletonsContext.Provider>
       </main>
     </div>
   );

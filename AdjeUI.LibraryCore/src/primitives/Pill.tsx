@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
+import { Skeleton } from "./Skeleton";
 
 // Rounded badge/label. Without a colour it uses the neutral surface; with one
 // it tints the background at 13% and the text. The usual colour is a palette
@@ -35,6 +36,16 @@ export function Pill({
       }}
     >
       {children}
+    </span>
+  );
+}
+
+/** A Pill on its way: 20px tall and round; className gives its width (default 56px). */
+export function PillSkeleton({ className = "w-14" }: { className?: string }) {
+  // A box of its own, so it sits in a line of text the way the Pill's inline-flex does.
+  return (
+    <span className="inline-flex shrink-0 align-middle">
+      <Skeleton className={`h-5 rounded-full ${className}`} />
     </span>
   );
 }

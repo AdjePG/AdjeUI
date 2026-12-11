@@ -1,6 +1,23 @@
 import { useState } from "react";
 import { Package, Pencil, Trash2, Wallet } from "lucide-react";
-import { Calendar, CalendarTipRow, Card, IconButton, Pagination, Pill, ProgressBar, Stat, Table, calendarKey, palette, type CalendarDay } from "../../AdjeUI.LibraryCore/src";
+import {
+  Calendar,
+  CalendarTipRow,
+  Card,
+  IconButton,
+  Pagination,
+  PaginationSkeleton,
+  Pill,
+  ProgressBar,
+  ProgressBarSkeleton,
+  Stat,
+  StatSkeleton,
+  Table,
+  TableSkeleton,
+  calendarKey,
+  palette,
+  type CalendarDay,
+} from "../../AdjeUI.LibraryCore/src";
 import { Block, Section } from "../common";
 
 // ---------------- data ----------------
@@ -50,7 +67,17 @@ export function DataSection() {
   return (
     <Section id="data" title="Data" subtitle="src/data — indicators, table, progress and pagination">
       <Card className="flex flex-col gap-4">
-        <Block name="Stat: tone (neutral, positive, negative, accent) + icon / hint / help">
+        <Block
+          name="Stat: tone (neutral, positive, negative, accent) + icon / hint / help · StatSkeleton (hint)"
+          skeleton={
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
+              <StatSkeleton />
+              <StatSkeleton hint />
+              <StatSkeleton />
+              <StatSkeleton hint />
+            </div>
+          }
+        >
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
             <Stat label="Products" value={57} icon={<Package size={14} />} />
             <Stat label="Published" value={12} tone="positive" hint="2 paused" />
@@ -58,7 +85,19 @@ export function DataSection() {
             <Stat label="Losses" value={2} tone="negative" icon={<Wallet size={14} />} hint="This month" />
           </div>
         </Block>
-        <Block name="Table (horizontal scroll if it does not fit; th/td without classes; wrapperClassName on the scroll box)">
+        <Block
+          name="Table (horizontal scroll if it does not fit; th/td without classes; wrapperClassName on the scroll box) · TableSkeleton (rows, columns, head = the real column names)"
+          skeleton={
+            <div className="w-full">
+              <TableSkeleton
+                rows={3}
+                actions={2}
+                head={["Product", "Status", "Tags", <span key="p" className="block text-right">Price</span>, <span key="a" className="block text-right">Actions</span>]}
+                wrapperClassName="rounded-xl border border-[var(--border)] px-2"
+              />
+            </div>
+          }
+        >
           <div className="w-full">
             <Table minWidth={520} wrapperClassName="rounded-xl border border-[var(--border)] px-2">
               <thead>
@@ -105,7 +144,20 @@ export function DataSection() {
             </Table>
           </div>
         </Block>
-        <Block name="ProgressBar: tone (accent, positive, negative) + max">
+        <Block
+          name="ProgressBar: tone (accent, positive, negative) + max · ProgressBarSkeleton"
+          skeleton={
+            <div className="w-full flex flex-col gap-2">
+              <ProgressBarSkeleton />
+              <ProgressBarSkeleton />
+              <ProgressBarSkeleton />
+              <div className="flex items-center gap-2">
+                <div className="flex-1"><ProgressBarSkeleton /></div>
+                <span className="text-[12px] text-muted shrink-0">3 of 8 (max)</span>
+              </div>
+            </div>
+          }
+        >
           <div className="w-full flex flex-col gap-2">
             <ProgressBar value={72} />
             <ProgressBar value={100} tone="positive" />
@@ -116,7 +168,23 @@ export function DataSection() {
             </div>
           </div>
         </Block>
-        <Block name="Calendar: days (content in the middle, color or bands, badges along the bottom, tooltip), selected + onSelect, legend (swatch / dot), fill, loading, showNavigation">
+        <Block
+          name="Calendar: days (content in the middle, color or bands, badges along the bottom, tooltip), selected + onSelect, legend (swatch / dot), fill, loading, showNavigation · while loading: its own grid with loading (the days are not data)"
+          skeleton={
+            <div className="w-full max-w-3xl">
+              <Calendar
+                loading
+                legend={[
+                  { label: "Available", color: palette("blue", 500) },
+                  { label: "Fully booked", color: palette("red", 500) },
+                  { label: "Holiday", color: palette("orange", 600), kind: "dot" },
+                  { label: "Maintenance", color: palette("purple", 500), kind: "dot" },
+                ]}
+              />
+              <p className="mt-2 text-[12px] text-muted">onSelect: —</p>
+            </div>
+          }
+        >
           <div className="w-full max-w-3xl">
             <Calendar
               days={sampleDays()}
@@ -132,7 +200,14 @@ export function DataSection() {
             <p className="mt-2 text-[12px] text-muted">onSelect: {day ?? "—"}</p>
           </div>
         </Block>
-        <Block name="Pagination (page, pageCount, total, noun)">
+        <Block
+          name="Pagination (page, pageCount, total, noun) · PaginationSkeleton (pages)"
+          skeleton={
+            <div className="w-full">
+              <PaginationSkeleton />
+            </div>
+          }
+        >
           <div className="w-full">
             <Pagination page={page} pageCount={5} total={102} onPage={setPage} noun="products" />
           </div>

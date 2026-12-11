@@ -428,6 +428,17 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
 
+/* Number inputs are typed, not stepped: no up/down arrows taking the digits' room. */
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 /* SideNav on desktop: full rail or compact (icons only). */
 @media (min-width: 768px) {
   .sidenav {

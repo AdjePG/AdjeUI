@@ -21,13 +21,17 @@ import {
 import {
   Button,
   Card,
+  ChoiceOptionSkeleton,
+  ControlSkeleton,
   IconButton,
   Segmented,
   Select,
   Switch,
+  SwitchSkeleton,
   ChoiceOption,
   ChoiceMark,
   Tabs,
+  TabsSkeleton,
   Toolbar,
   useToast,
 } from "../../AdjeUI.LibraryCore/src";
@@ -51,7 +55,18 @@ export function ControlsSection() {
   return (
     <Section id="controls" title="Controls" subtitle="src/controls — buttons and toggles. All measure --control-h: never a button taller than an input">
       <Card className="flex flex-col gap-4">
-        <Block name="Button: variant (primary, outline, ghost, danger) × size (sm, md, lg) + loading / disabled">
+        <Block
+          name="Button: variant (primary, outline, ghost, danger) × size (sm, md, lg) + loading / disabled · ControlSkeleton (size; className = width)"
+          skeleton={
+            <>
+              {["w-[86px]", "w-[84px]", "w-[74px]", "w-[94px]", "w-[94px]", "w-[86px]"].map((w, i) => (
+                <ControlSkeleton key={i} className={w} />
+              ))}
+              <ControlSkeleton size="sm" className="w-[80px]" />
+              <ControlSkeleton size="lg" className="w-[104px]" />
+            </>
+          }
+        >
           <Button>Primary</Button>
           <Button variant="outline">Outline</Button>
           <Button variant="ghost">Ghost</Button>
@@ -162,7 +177,7 @@ export function ControlsSection() {
           </Frame>
           <span className="text-[12px] text-muted">Narrow the window: the arrows appear and disappear on their own as needed.</span>
         </Block>
-        <Block name="Tabs (gradient underline; for subpages)">
+        <Block name="Tabs (gradient underline; for subpages) · TabsSkeleton (count)" skeleton={<TabsSkeleton count={3} />}>
           <Tabs
             value={tab}
             onChange={setTab}
@@ -210,7 +225,17 @@ export function ControlsSection() {
           <Switch checked={true} onChange={() => {}} disabled label="Disabled" />
           <Switch checked={false} onChange={() => {}} disabled label="Disabled" />
         </Block>
-        <Block name="Switch: sizes sm / md / lg">
+        <Block
+          name="Switch: sizes sm / md / lg · SwitchSkeleton (size)"
+          skeleton={
+            <>
+              <SwitchSkeleton size="sm" />
+              <SwitchSkeleton />
+              <SwitchSkeleton size="lg" />
+              <span className="text-[12px] text-muted">sm for dense rows · md by default · lg when it rules the screen</span>
+            </>
+          }
+        >
           <Switch size="sm" checked={on} onChange={setOn} label="Small" />
           <Switch size="md" checked={on} onChange={setOn} label="Medium" />
           <Switch size="lg" checked={on} onChange={setOn} label="Large" />
@@ -222,7 +247,20 @@ export function ControlsSection() {
             with a gradient border and a tick — and the tick appears once, never twice.
           </span>
         </Block>
-        <Block name="Single (round mark) · multiple (square mark)">
+        <Block
+          name="Single (round mark) · multiple (square mark) · ChoiceOptionSkeleton (size, mark, multiple)"
+          skeleton={
+            <div className="flex w-full flex-col gap-4 sm:flex-row">
+              {[false, true].map((multiple) => (
+                <div key={String(multiple)} className="flex flex-1 flex-col gap-1.5">
+                  {[0, 1, 2].map((i) => (
+                    <ChoiceOptionSkeleton key={i} multiple={multiple} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          }
+        >
           <div className="flex w-full flex-col gap-4 sm:flex-row">
             <div className="flex flex-1 flex-col gap-1.5" role="radiogroup">
               {["Barcelona", "Girona", "Lleida"].map((c, i) => (
@@ -245,7 +283,16 @@ export function ControlsSection() {
             </div>
           </div>
         </Block>
-        <Block name="mark={false}: card with icon and tick on the right">
+        <Block
+          name="mark={false}: card with icon and tick on the right"
+          skeleton={
+            <div className="grid w-full gap-2 sm:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <ChoiceOptionSkeleton key={i} mark={false} />
+              ))}
+            </div>
+          }
+        >
           <div className="grid w-full gap-2 sm:grid-cols-3">
             <ChoiceOption mark={false} checked={pick === "a"} onToggle={() => setPick("a")} icon={<Sparkles size={15} />}>
               Kharismatics
@@ -282,7 +329,17 @@ export function ControlsSection() {
             </ChoiceOption>
           </div>
         </Block>
-        <Block name="Sizes sm / md / lg and disabled">
+        <Block
+          name="Sizes sm / md / lg and disabled"
+          skeleton={
+            <div className="flex w-full flex-col gap-2 sm:w-80">
+              <ChoiceOptionSkeleton size="sm" />
+              <ChoiceOptionSkeleton />
+              <ChoiceOptionSkeleton size="lg" />
+              <ChoiceOptionSkeleton />
+            </div>
+          }
+        >
           <div className="flex w-full flex-col gap-2 sm:w-80">
             <ChoiceOption size="sm" checked={on} onToggle={() => setOn(!on)}>
               Small

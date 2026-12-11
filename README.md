@@ -24,12 +24,18 @@ One component per file, grouped by category in `src/`:
 
 | Folder | Components |
 |---|---|
-| `src/primitives` | Card, IconChip, Pill, Overline + `overlineCls`, Avatar/AvatarStack + `initials`, Empty, Skeleton, Spinner, CodeBlock, `tokenize`/`splitLines` (the code highlighter, also for your own code rendering) |
+| `src/primitives` | Card, Floating + `floatingCls`, IconChip, Pill, Overline + `overlineCls`, Avatar/AvatarStack + `initials`, Empty, Skeleton + TextSkeleton, Spinner, CodeBlock, `tokenize`/`splitLines` (the code highlighter, also for your own code rendering) |
 | `src/controls` | Button, IconButton (both also render links with `href`), Segmented, Tabs, Switch, ChoiceOption/ChoiceMark, Toolbar, ScrollArrows, `useScrollEdges` |
 | `src/forms` | Field (+ `useFieldInvalid`, `useFieldControlId`, `useFieldLabelId` for your own controls), Input, PasswordInput, Textarea, Select, ChipEditor, `useFormErrors` + `rules` (validation); RichTextEditor/RichText (separate entrypoint `adje-shared-ui/rich-text`) |
 | `src/overlays` | Modal, Drawer, ConfirmDialog, HelpTip, ToastProvider/useToast, Popover, Menu, `useShortcuts` (+ `formatShortcut`, `useIsMac`) |
 | `src/data` | Stat, ProgressBar, Pagination, Table, Calendar (+ `CalendarTipRow`, `calendarKey`) |
-| `src/layout` | PageHeader, SectionTitle, Collapsible, Carousel, SideNav + SideNavBrand/SideNavAction/SideNavUser, `sideNavState` + `useSideNavCompact`/`useIsMobile`, OverlayScrollbar, `useTheme` |
+| `src/layout` | PageHeader, SectionTitle, Collapsible, Carousel, SideNav + SideNavBrand/SideNavAction/SideNavUser, `sideNavState` + `useSideNavCompact`/`useIsMobile`, OverlayScrollbar, `useTheme`; ListRowSkeleton/ListSkeleton, BannerCardSkeleton, PageSkeleton (the layouts apps repeat) |
+
+Every component that shows data has its own skeleton beside it, in the same file: `CardSkeleton`, `IconChipSkeleton`,
+`PillSkeleton`, `AvatarSkeleton`/`AvatarStackSkeleton`, `CodeBlockSkeleton`, `ControlSkeleton` (Button, Input, Select,
+DateInput, TimeInput, Segmented), `TabsSkeleton`, `SwitchSkeleton`, `ChoiceOptionSkeleton`, `FieldSkeleton`,
+`StatSkeleton`, `ProgressBarSkeleton`, `PaginationSkeleton`, `TableSkeleton`, `PageHeaderSkeleton`,
+`SectionTitleSkeleton` (see the house rule "Loading").
 | `src/tokens` | `palette(name, shade)`, `paletteHex`, `PALETTE`, `PALETTE_NAMES`, `PALETTE_SHADES` (fixed palette of 15 colors × 10 shades); `Tone` + `TONE_COLOR` (the colour of each meaning) |
 | `src/internal` | Private helpers shared by the components, not exported: `useEscape`/`useDismiss` (layer stack), `useMediaQuery`, `useIsoLayoutEffect`, `useLatest`, `ToggleIconButton` |
 
@@ -199,6 +205,27 @@ re-exports but are **deprecated**; import from plain `adje-shared-ui`.
   segment boundaries (`/course` is not active on `/courses`; `/` only on `/`).
 - **Theme.** `useTheme(key)` is one store for the page: every call sees the same
   theme. Storage failures (private mode) are ignored.
+- **Loading: a `<Name>Skeleton` beside each component.** Every component that shows data has a skeleton
+  measured like it (the same box, the same line heights, the same gaps), so nothing moves when the data
+  arrives: `{data ? <Stat … /> : <StatSkeleton />}`. It is a component of its own, not a `loading` prop,
+  because a skeleton has no data to give: a `loading` prop would make `label`, `value`, `options` optional
+  for every caller, and `loading` already means other things here (Button: an action runs; Drawer: wait before
+  showing; Calendar: dim the month). Its props are only the ones that change the shape (`size`, `shape`,
+  `lines`, `rows`, `hint`, `subtitle`…); `className` gives the width where the content would.
+  - All are built on `Skeleton` (a shimmer block, `className` = the shape) and `TextSkeleton` (lines as
+    tall as the text they stand for: it takes the font size and line height of its class or its parent and
+    draws the bar where the letters sit). Every one is `aria-hidden`; `PageSkeleton` says "Loading" to
+    screen readers once for the page.
+  - What is known before the data stays real: `TableSkeleton head` takes the column names,
+    `SectionTitleSkeleton right` and `PageHeaderSkeleton actions` the real buttons, and a page whose icon is
+    known keeps its real `PageHeader` with `title={<TextSkeleton className="w-48" />}`.
+  - Where the real thing is the frame, it stays: a `Carousel` holds its items' skeletons, a `Calendar` keeps
+    its own grid with `loading` (its days are not data), a `Drawer` waits with `loading`. Overlays,
+    SideNav, Toolbar, SectionNav, Collapsible, Overline, Empty and Spinner show no data of their own.
+  - For the layouts every app repeats: `ListRowSkeleton` (32px picture, title, a line of detail, an
+    action: 62px) and `ListSkeleton` (those rows in a card), `BannerCardSkeleton` (a card of a grid: banner,
+    face over its edge, title, subtitle, buttons) and `PageSkeleton` (header and page column).
+  - `Skeleton` for the first load of a layout; `Spinner` for an action or the next batch of a list.
 - **No domain logic.** Only reusable UI here.
 
 ## Demo / showcase
@@ -209,7 +236,9 @@ npm run demo   # http://localhost:4400
 ```
 
 `AdjeUI.Demo/` is a page with every component live, by category: use it to see what
-exists before creating something new, and add any new component there.
+exists before creating something new, and add any new component there. A block with a skeleton has a
+"Loading" switch beside its name that swaps the component for its skeleton in the same place; the
+"Skeletons" switch in the header turns them all.
 
 ```bash
 npm test             # AdjeUI.LibraryCore/tests, Node's own runner
@@ -263,6 +292,22 @@ affects all of them.
 
 Since then, without a new number:
 
+- **Number inputs without up/down arrows** (`theme.css`): every `<Input type="number">` is typed, not
+  stepped; no app hides the spinners on its own.
+- **Skeletons for every component that shows data** (new): `TextSkeleton` (lines as tall as the text they
+  stand for) beside `Skeleton`, and a `<Name>Skeleton` in each component's file, measured like it:
+  `CardSkeleton`, `IconChipSkeleton`, `PillSkeleton`, `AvatarSkeleton`, `AvatarStackSkeleton`,
+  `CodeBlockSkeleton`, `ControlSkeleton` (Button, Input, Select, DateInput, TimeInput, Segmented),
+  `TabsSkeleton`, `SwitchSkeleton`, `ChoiceOptionSkeleton`, `FieldSkeleton`, `StatSkeleton`,
+  `ProgressBarSkeleton`, `PaginationSkeleton`, `TableSkeleton`, `PageHeaderSkeleton`, `SectionTitleSkeleton`;
+  and for the layouts apps repeat, `ListRowSkeleton`, `ListSkeleton`, `BannerCardSkeleton`, `PageSkeleton`.
+  `Skeleton` takes `style` too, and keeps its 8px corner only when its class gives none. The demo has a
+  "Loading" switch on each block that has one. House rule "Loading" says how to use them.
+- **`Floating`** (new, primitives): the box of whatever floats over the page (a notice, a bar held at the
+  foot, a quiz's pinned bar): `.card`, the `--blue-shadow` glow and the `toast-in` entry, one for all. `size`
+  `sm` 360px, `md` 576px (default), `lg` 768px, `full` its container; where it sits (fixed, sticky) stays the
+  caller's. `floatingCls(size)` gives the same classes for a button or a box that floats only sometimes.
+  `Toast` uses it.
 - **`adje-shared-ui/tailwind-preset`** (new entry point): the theme's colours as Tailwind tokens
   (`background`, `foreground`, `card`, `border`, `hover`, `secondary`, `positive`, `negative`, `warning`,
   `muted`, and `accent` for `--accent-blue`). Apps use it in `presets` instead of copying the colour map;

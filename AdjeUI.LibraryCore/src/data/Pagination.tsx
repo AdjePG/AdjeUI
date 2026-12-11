@@ -1,6 +1,10 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Skeleton, TextSkeleton } from "../primitives/Skeleton";
+
+// The line over it, shared with the skeleton.
+const BAR = "text-[13px] text-muted mt-3 pt-2 border-t border-[var(--border)]";
 
 // List pagination: total + previous/next.
 export function Pagination({
@@ -20,10 +24,10 @@ export function Pagination({
   noun?: string;
 }) {
   if (pageCount <= 1) {
-    return <div className="text-[13px] text-muted mt-3 pt-2 border-t border-[var(--border)]">{total} {noun}</div>;
+    return <div className={BAR}>{total} {noun}</div>;
   }
   return (
-    <div className="flex items-center justify-between gap-2 text-[13px] text-muted mt-3 pt-2 border-t border-[var(--border)]">
+    <div className={`flex items-center justify-between gap-2 ${BAR}`}>
       <span>{total} {noun}</span>
       <div className="flex items-center gap-1">
         <button
@@ -48,6 +52,17 @@ export function Pagination({
           <ChevronRight size={16} />
         </button>
       </div>
+    </div>
+  );
+}
+
+/** A Pagination on its way: the count and (with `pages`, the default) the previous / page / next controls. */
+export function PaginationSkeleton({ pages = true }: { pages?: boolean }) {
+  return (
+    <div className={`flex items-center justify-between gap-2 ${BAR}`}>
+      <TextSkeleton className="w-20" />
+      {/* The arrows are 28px: 16px icons in 6px of padding. */}
+      {pages && <Skeleton className="h-7 w-36" />}
     </div>
   );
 }

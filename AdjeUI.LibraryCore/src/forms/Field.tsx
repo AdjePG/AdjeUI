@@ -3,6 +3,9 @@
 import { ReactNode, createContext, useContext, useId, useMemo } from "react";
 import { AlertCircle } from "lucide-react";
 import { HelpTip } from "../overlays/HelpTip";
+import { TextSkeleton } from "../primitives/Skeleton";
+import { ControlSkeleton, type ControlSize } from "../controls/Button";
+import { SwitchSkeleton } from "../controls/Switch";
 
 // What a Field tells the controls inside it: whether it is in error (they
 // turn red on their own) and the ids that tie its label and message to them.
@@ -66,7 +69,7 @@ export function Field({
    */
   as?: "label" | "div";
   /** Label over the control ("stacked"), beside it ("row"), or a Switch at its end ("toggle"). */
-  layout?: "stacked" | "row" | "toggle";
+  layout?: FieldLayout;
 }) {
   const id = useId();
   const wraps = as === "label";
@@ -99,7 +102,7 @@ export function Field({
   );
   return (
     <Tag className={`text-sm ${LAYOUT[layout]}`}>
-      <span className={`flex items-center gap-1.5 ${stacked ? "text-muted" : "min-w-0 font-medium text-[var(--foreground)]"}`}>
+      <span className={labelRowCls(layout)}>
         {wraps ? (
           <span id={ctx.labelId}>{text}</span>
         ) : (
@@ -110,10 +113,18 @@ export function Field({
         {help && <HelpTip>{help}</HelpTip>}
         {right && <span className="ml-auto">{right}</span>}
       </span>
-      {stacked ? control : <div className={`flex min-w-0 flex-col gap-1 ${layout === "toggle" ? "min-h-[var(--control-h)] shrink-0 items-end justify-center" : ""}`}>{control}</div>}
+      {stacked ? control : <div className={controlColCls(layout)}>{control}</div>}
     </Tag>
   );
 }
+
+type FieldLayout = "stacked" | "row" | "toggle";
+
+// The label row, and the column the control sits in beside a "row" or "toggle" label: shared with the skeleton.
+const labelRowCls = (layout: FieldLayout) =>
+  `flex items-center gap-1.5 ${layout === "stacked" ? "text-muted" : "min-w-0 font-medium text-[var(--foreground)]"}`;
+const controlColCls = (layout: FieldLayout) =>
+  `flex min-w-0 flex-col gap-1 ${layout === "toggle" ? "min-h-[var(--control-h)] shrink-0 items-end justify-center" : ""}`;
 
 const LAYOUT = {
   stacked: "flex flex-col gap-1",
@@ -121,3 +132,19 @@ const LAYOUT = {
   // As tall as a field, so a Switch row matches the input rows beside it.
   toggle: "flex items-center justify-between gap-4",
 } as const;
+
+/**
+ * A Field on its way: its label and its control in the same layout. The control is a ControlSkeleton of `size`
+ * (a SwitchSkeleton with "toggle"); pass `children` for another (`<Skeleton className="h-16 rounded-xl" />` for a Textarea).
+ */
+export function FieldSkeleton({ layout = "stacked", size = "md", children }: { layout?: FieldLayout; size?: ControlSize; children?: ReactNode }) {
+  const control = children ?? (layout === "toggle" ? <SwitchSkeleton /> : <ControlSkeleton size={size} />);
+  return (
+    <div className={`text-sm ${LAYOUT[layout]}`}>
+      <span className={labelRowCls(layout)}>
+        <TextSkeleton className="w-28" />
+      </span>
+      {layout === "stacked" ? control : <div className={controlColCls(layout)}>{control}</div>}
+    </div>
+  );
+}

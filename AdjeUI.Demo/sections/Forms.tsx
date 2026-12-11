@@ -4,8 +4,11 @@ import {
   Button,
   Card,
   ChipEditor,
+  ControlSkeleton,
   DateInput,
   Field,
+  FieldSkeleton,
+  Skeleton,
   TimeInput,
   Input,
   PasswordInput,
@@ -184,8 +187,45 @@ export function FormsSection() {
             <code className="text-[11px] font-mono text-muted truncate flex-1">{rich || '""'}</code>
           </div>
         </Block>
-        <Block name='Field layout: "row" (label left, control right; stacked on a phone) and "toggle" (a Switch at the end), in a settings card'>
-          <Card className="!p-0 divide-y divide-[var(--border)] [&>*]:px-5 [&>*]:py-4">
+        <Block
+          name="FieldSkeleton: label and control in the same layout (layout, size; children = another control: a Textarea's 64px)"
+          skeleton={
+            <div className="grid w-full gap-3 sm:grid-cols-2">
+              <FieldSkeleton />
+              <FieldSkeleton size="sm" />
+              <div className="sm:col-span-2">
+                <FieldSkeleton>
+                  <Skeleton className="h-16 rounded-xl" />
+                </FieldSkeleton>
+              </div>
+            </div>
+          }
+        >
+          <div className="grid w-full gap-3 sm:grid-cols-2">
+            <Field label="Course name">
+              <Input defaultValue="English B1" />
+            </Field>
+            <Field label="Level">
+              <Select size="sm" value="b1" onChange={() => {}} options={[{ value: "b1", label: "B1 · Intermediate" }]} />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Description">
+                <Textarea defaultValue="Twelve lessons for people who already get by." />
+              </Field>
+            </div>
+          </div>
+        </Block>
+        <Block
+          name='Field layout: "row" (label left, control right; stacked on a phone) and "toggle" (a Switch at the end), in a settings card'
+          skeleton={
+            <Card className="!p-0 w-full divide-y divide-[var(--border)] [&>*]:px-5 [&>*]:py-4">
+              <FieldSkeleton layout="row" />
+              <FieldSkeleton layout="row" />
+              <FieldSkeleton layout="toggle" />
+            </Card>
+          }
+        >
+          <Card className="!p-0 w-full divide-y divide-[var(--border)] [&>*]:px-5 [&>*]:py-4">
             <Field label="Academy name" layout="row" required>
               <Input defaultValue="Escuela de Idiomas" />
             </Field>
@@ -198,7 +238,24 @@ export function FormsSection() {
           </Card>
         </Block>
 
-        <Block name="Sizes (size sm · md · lg): Input, DateInput, Select and Button measure the same at each size">
+        <Block
+          name="Sizes (size sm · md · lg): Input, DateInput, Select and Button measure the same at each size · ControlSkeleton"
+          skeleton={
+            <div className="flex flex-col gap-2 w-full">
+              {(["sm", "md", "lg"] as const).map((s) => (
+                <div key={s} className="flex items-center gap-2 w-full flex-wrap">
+                  <span className="w-7 text-[11px] font-mono text-muted">{s}</span>
+                  <ControlSkeleton size={s} className="w-40" />
+                  <ControlSkeleton size={s} className="w-40" />
+                  <ControlSkeleton size={s} className="w-40" />
+                  <ControlSkeleton size={s} className="w-40" />
+                  <ControlSkeleton size={s} className="w-24" />
+                </div>
+              ))}
+              <p className="text-[12px] text-muted w-full">Rule: an Input and the Button next to it wear the SAME size. Never a button taller or shorter than its input.</p>
+            </div>
+          }
+        >
           <div className="flex flex-col gap-2 w-full">
             {(["sm", "md", "lg"] as const).map((s) => (
               <div key={s} className="flex items-center gap-2 w-full flex-wrap">

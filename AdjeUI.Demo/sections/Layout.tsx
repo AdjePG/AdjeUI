@@ -8,30 +8,87 @@ import {
   Layers,
   LogOut,
   Package,
+  Pencil,
   Plus,
   Settings,
+  Users,
 } from "lucide-react";
 import {
   Menu,
   Popover,
   SideNavAction,
   SideNavUser,
+  Avatar,
+  BannerCardSkeleton,
   Button,
   Card,
   Carousel,
   Collapsible,
+  IconButton,
   IconChip,
+  ListSkeleton,
   Overline,
   PageHeader,
+  PageHeaderSkeleton,
+  PageSkeleton,
   SectionNav,
   SectionTitle,
+  SectionTitleSkeleton,
+  TextSkeleton,
   Toolbar,
+  palette,
   useTheme,
   useToast,
 } from "../../AdjeUI.LibraryCore/src";
 import { SITES, Block, Frame, Section } from "../common";
 
 // ---------------- layout ----------------
+
+const PEOPLE = [
+  { name: "Ada Lovelace", detail: "English B1 · 8 of 12 lessons", color: palette("teal", 600) },
+  { name: "Grace Hopper", detail: "English B2 · Started yesterday", color: palette("violet", 600) },
+  { name: "Alan Turing", detail: "French A2 · 3 of 10 lessons", color: palette("rose", 600) },
+  { name: "Katherine Johnson", detail: "English C1 · Finished", color: palette("amber", 600) },
+];
+
+// What the apps build their lists and grids with, for the loaded side of the layout skeletons: a row (32px picture,
+// a title, a line of detail, an action) and a card headed by a banner with a face over its edge.
+function DemoList() {
+  return (
+    <div className="card divide-y divide-[var(--border)] overflow-hidden">
+      {PEOPLE.map((p) => (
+        <div key={p.name} className="flex items-center gap-3 px-3 py-2.5">
+          <Avatar name={p.name} color={p.color} decorative />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-semibold">{p.name}</div>
+            <div className="mt-0.5 flex min-h-5 min-w-0 items-center text-xs text-muted">
+              <span className="truncate">{p.detail}</span>
+            </div>
+          </div>
+          <IconButton label="Edit"><Pencil size={14} /></IconButton>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DemoBannerCard({ name, detail, color }: (typeof PEOPLE)[number]) {
+  return (
+    <div className="card flex h-full flex-col overflow-hidden">
+      <div className="aspect-[4/1] w-full" style={{ background: color }} />
+      <div className="flex flex-1 flex-col gap-3 px-4 pb-4">
+        <Avatar name={name} color={color} size="lg" decorative className="relative -mt-6 ring-4 ring-[var(--card)]" />
+        <div className="min-w-0">
+          <h3 className="truncate text-base font-semibold leading-snug">{name}</h3>
+          <div className="mt-1.5 truncate text-xs text-muted">{detail}</div>
+        </div>
+        <div className="mt-auto flex items-center gap-2 pt-1">
+          <Button size="sm" variant="outline">Open profile</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function LayoutSection() {
   const { toast } = useToast();
@@ -114,7 +171,25 @@ export function LayoutSection() {
           </div>
         </Block>
 
-        <Block name="PageHeader with tabs (row 2 flush with the edge) and actions">
+        <Block
+          name="PageHeader with tabs (row 2 flush with the edge) and actions · PageHeaderSkeleton (tabs, actions = the real ones); with the icon known, the real PageHeader with a TextSkeleton title"
+          skeleton={
+            <Frame className="overflow-hidden [&>header]:!static [&>header]:!z-0">
+              <PageHeaderSkeleton
+                tabs={3}
+                actions={
+                  <Toolbar
+                    items={[
+                      { key: "exp", label: "Export", icon: <Download size={14} /> },
+                      { key: "new", label: "New series", icon: <Plus size={14} />, variant: "primary", pinned: true },
+                    ]}
+                  />
+                }
+              />
+              <div className="p-4 text-[13px] text-muted">Active tab: {headerTab}. The real PageHeader is the fixed one at the top of this page.</div>
+            </Frame>
+          }
+        >
           <Frame className="overflow-hidden [&>header]:!static [&>header]:!z-0">
             <PageHeader
               icon={<Layers size={17} />}
@@ -141,14 +216,26 @@ export function LayoutSection() {
           </Frame>
         </Block>
 
-        <SectionTitle
-          icon={<Layers size={14} />}
-          title="SectionTitle"
-          subtitle="With chip, subtitle, help and actions on the right"
-          help={<p>The standard title inside a Card.</p>}
-          right={<Button size="sm" variant="outline"><Plus size={13} /> Action</Button>}
-        />
-        <SectionTitle title="Minimal SectionTitle (title only)" />
+        <Block
+          name="SectionTitle (full / title only) · SectionTitleSkeleton (icon, subtitle, right = the real actions)"
+          skeleton={
+            <div className="w-full">
+              <SectionTitleSkeleton subtitle right={<Button size="sm" variant="outline"><Plus size={13} /> Action</Button>} />
+              <SectionTitleSkeleton icon={false} />
+            </div>
+          }
+        >
+          <div className="w-full">
+            <SectionTitle
+              icon={<Layers size={14} />}
+              title="SectionTitle"
+              subtitle="With chip, subtitle, help and actions on the right"
+              help={<p>The standard title inside a Card.</p>}
+              right={<Button size="sm" variant="outline"><Plus size={13} /> Action</Button>}
+            />
+            <SectionTitle title="Minimal SectionTitle (title only)" />
+          </div>
+        </Block>
 
         <Block name="SectionNav: a settings page's sections (a column when wide, a sideways row on a phone)">
           <Frame className="grid gap-4 p-4 md:grid-cols-[200px_minmax(0,1fr)]">
@@ -177,14 +264,28 @@ export function LayoutSection() {
         </Collapsible>
 
         <SectionTitle title="Carousel" subtitle="One row: the items share the width, and below 180 px each the row scrolls" />
-        <Carousel itemWidth={180} label="Carousel demo">
-          {["Courses", "Students", "To grade", "Groups", "Lessons"].map((t, i) => (
-            <div key={t} className="rounded-xl border border-[var(--border)] p-4">
-              <div className="text-2xl font-bold">{(i + 1) * 7}</div>
-              <div className="text-[13px] text-muted">{t}</div>
-            </div>
-          ))}
-        </Carousel>
+        <Block
+          name="While loading, the Carousel stays and holds its items' skeletons"
+          skeleton={
+            <Carousel itemWidth={180} label="Carousel demo" className="w-full">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="rounded-xl border border-[var(--border)] p-4">
+                  <TextSkeleton className="w-10 text-2xl font-bold" />
+                  <TextSkeleton className="w-20 text-[13px]" />
+                </div>
+              ))}
+            </Carousel>
+          }
+        >
+          <Carousel itemWidth={180} label="Carousel demo" className="w-full">
+            {["Courses", "Students", "To grade", "Groups", "Lessons"].map((t, i) => (
+              <div key={t} className="rounded-xl border border-[var(--border)] p-4">
+                <div className="text-2xl font-bold">{(i + 1) * 7}</div>
+                <div className="text-[13px] text-muted">{t}</div>
+              </div>
+            ))}
+          </Carousel>
+        </Block>
         <SectionTitle title="Carousel with fade" subtitle="fade: the side with more to see fades out" />
         <Carousel itemWidth={180} label="Carousel with fade" fade>
           {["Courses", "Students", "To grade", "Groups", "Lessons"].map((t, i) => (
@@ -194,6 +295,54 @@ export function LayoutSection() {
             </div>
           ))}
         </Carousel>
+
+        <SectionTitle title="Skeletons of the layouts apps repeat" subtitle="AdjeUI has no component for them, so each skeleton is measured like the apps build them" />
+        <Block
+          name="ListRowSkeleton · ListSkeleton (rows, lead circle | square | none, detail, action): a 32px picture, a title, a line of detail, an action"
+          skeleton={
+            <div className="w-full">
+              <ListSkeleton rows={4} />
+            </div>
+          }
+        >
+          <div className="w-full">
+            <DemoList />
+          </div>
+        </Block>
+        <Block
+          name="BannerCardSkeleton (banner = its proportion, face, subtitle, actions): a card of a grid"
+          skeleton={
+            <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {PEOPLE.slice(0, 3).map((p) => (
+                <BannerCardSkeleton key={p.name} />
+              ))}
+            </div>
+          }
+        >
+          <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {PEOPLE.slice(0, 3).map((p) => (
+              <DemoBannerCard key={p.name} {...p} />
+            ))}
+          </div>
+        </Block>
+        <Block
+          name="PageSkeleton (tabs, label, children = the page's own blocks): a page that would show nothing until its data arrives"
+          skeleton={
+            <Frame className="overflow-hidden [&_header]:!static [&_header]:!z-0">
+              <PageSkeleton />
+            </Frame>
+          }
+        >
+          <Frame className="overflow-hidden [&_header]:!static [&_header]:!z-0">
+            <PageHeader icon={<Users size={17} />} title="Students" />
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:px-6">
+              <section>
+                <SectionTitle icon={<Users size={14} />} title="Active this week" />
+                <DemoList />
+              </section>
+            </div>
+          </Frame>
+        </Block>
       </Card>
     </Section>
   );

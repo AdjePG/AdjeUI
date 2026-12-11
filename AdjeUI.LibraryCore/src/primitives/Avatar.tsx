@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Skeleton } from "./Skeleton";
 
 // A person (or an organisation): their picture, or their initials on a colour
 // when there is none or it fails to load.
@@ -29,6 +30,9 @@ const SQUARE: Record<AvatarSize, string> = {
 };
 
 const shapeOf = (shape: "circle" | "square", size: AvatarSize) => (shape === "circle" ? "rounded-full" : SQUARE[size]);
+
+// The card-coloured ring that parts the avatars of a stack.
+const STACK_RING = "ring-2 ring-[var(--card)]";
 
 // Built with RegExp: some consumer apps compile this source with a target below ES6, which rejects a /u literal.
 const WORD = new RegExp("[\\p{L}\\p{N}]+", "gu");
@@ -92,7 +96,6 @@ export function AvatarStack({
 }) {
   const shown = items.slice(0, max);
   const rest = items.length - shown.length;
-  const ring = "ring-2 ring-[var(--card)]";
   return (
     <span className={`inline-flex items-center ${className}`}>
       {shown.map((it, i) => (
@@ -103,7 +106,7 @@ export function AvatarStack({
           color={it.color}
           size={size}
           shape={shape}
-          className={`${ring} ${i > 0 ? "-ml-2" : ""}`}
+          className={`${STACK_RING} ${i > 0 ? "-ml-2" : ""}`}
         />
       ))}
       {rest > 0 && (
@@ -112,11 +115,37 @@ export function AvatarStack({
             .slice(max)
             .map((it) => it.name)
             .join(", ")}
-          className={`${SIZES[size]} ${shapeOf(shape, size)} ${ring} -ml-2 inline-flex shrink-0 items-center justify-center bg-[color-mix(in_srgb,var(--foreground)_10%,var(--card))] font-semibold text-[var(--foreground)]`}
+          className={`${SIZES[size]} ${shapeOf(shape, size)} ${STACK_RING} -ml-2 inline-flex shrink-0 items-center justify-center bg-[color-mix(in_srgb,var(--foreground)_10%,var(--card))] font-semibold text-[var(--foreground)]`}
         >
           +{rest}
         </span>
       )}
+    </span>
+  );
+}
+
+/** An Avatar on its way: the same size and shape. */
+export function AvatarSkeleton({ size = "md", shape = "circle", className = "" }: { size?: AvatarSize; shape?: "circle" | "square"; className?: string }) {
+  return <Skeleton className={`${SIZES[size]} ${shapeOf(shape, size)} shrink-0 ${className}`} />;
+}
+
+/** An AvatarStack on its way: `count` overlapping avatars. */
+export function AvatarStackSkeleton({
+  count = 3,
+  size = "md",
+  shape = "circle",
+  className = "",
+}: {
+  count?: number;
+  size?: AvatarSize;
+  shape?: "circle" | "square";
+  className?: string;
+}) {
+  return (
+    <span className={`inline-flex items-center ${className}`}>
+      {Array.from({ length: count }, (_, i) => (
+        <AvatarSkeleton key={i} size={size} shape={shape} className={`${STACK_RING} ${i > 0 ? "-ml-2" : ""}`} />
+      ))}
     </span>
   );
 }

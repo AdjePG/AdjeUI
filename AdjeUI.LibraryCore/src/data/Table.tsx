@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useScrollEdges } from "../controls/useScrollEdges";
+import { Skeleton, TextSkeleton } from "../primitives/Skeleton";
 
 // Standard table: wrapper with horizontal scroll + consistent styles for the
 // header (muted, left-aligned), cells (px-2 py-2) and row separators.
@@ -101,5 +102,61 @@ export function Table({
       {end && <span aria-hidden className="pointer-events-none absolute top-0 z-[3] w-px bg-[var(--border)]" style={{ right: sideBar, bottom: bar }} />}
       {scrollY && below && <span aria-hidden className="pointer-events-none absolute left-0 z-[3] h-px bg-[var(--border)]" style={{ right: sideBar, bottom: bar }} />}
     </div>
+  );
+}
+
+// Cells of different lengths, in turn, so the rows do not read as one block.
+const CELL_WIDTHS = ["w-3/4", "w-1/2", "w-2/3", "w-2/5"];
+
+/**
+ * A Table on its way: `rows` rows of `columns` cells, in a real Table (same type, padding and lines). `head` gives
+ * the real column names, which are known before the data; without it the header is skeleton too. `actions`: the last
+ * column holds that many small IconButtons (28px), which make a row taller than a line of text.
+ */
+export function TableSkeleton({
+  rows = 5,
+  columns,
+  head,
+  actions = 0,
+  minWidth = 520,
+  className = "",
+  wrapperClassName = "",
+}: {
+  rows?: number;
+  /** Default: as many as `head` names, or 4. */
+  columns?: number;
+  head?: ReactNode[];
+  /** How many IconButtons (size sm) the last column of each row holds. */
+  actions?: number;
+  minWidth?: number;
+  className?: string;
+  wrapperClassName?: string;
+}) {
+  const cols = Array.from({ length: columns ?? head?.length ?? 4 }, (_, c) => c);
+  return (
+    <Table minWidth={minWidth} className={className} wrapperClassName={wrapperClassName}>
+      <thead>
+        <tr>
+          {cols.map((c) => (
+            <th key={c}>{head?.[c] ?? <TextSkeleton className="w-16" />}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Array.from({ length: rows }, (_, r) => (
+          <tr key={r}>
+            {cols.map((c) => (
+              <td key={c}>
+                {actions > 0 && c === cols.length - 1 ? (
+                  <Skeleton className="ml-auto h-7" style={{ width: actions * 28 }} />
+                ) : (
+                  <TextSkeleton className={CELL_WIDTHS[(r + c) % CELL_WIDTHS.length]} />
+                )}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </Table>
   );
 }

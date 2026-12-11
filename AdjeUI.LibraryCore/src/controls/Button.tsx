@@ -3,6 +3,7 @@
 import { ReactNode } from "react";
 import type { LinkLike } from "../internal/link";
 import { Spinner } from "../primitives/Spinner";
+import { Skeleton } from "../primitives/Skeleton";
 
 // Standard button. The HEIGHT is fixed per size (--control-h-* tokens from
 // theme.css) so no button is ever taller than another one or than an input.
@@ -10,10 +11,17 @@ import { Spinner } from "../primitives/Spinner";
 export type ButtonVariant = "primary" | "ghost" | "outline" | "danger";
 export type ControlSize = "sm" | "md" | "lg";
 
+/** Height and corner of a control of each size: Button, Input and Select (and so DateInput, TimeInput) share them. */
+export const CONTROL_BOX: Record<ControlSize, string> = {
+  sm: "h-[var(--control-h-sm)] rounded-lg",
+  md: "h-[var(--control-h)] rounded-xl",
+  lg: "h-[var(--control-h-lg)] rounded-xl",
+};
+
 const SIZES: Record<ControlSize, string> = {
-  sm: "h-[var(--control-h-sm)] px-3 text-[13px] rounded-lg",
-  md: "h-[var(--control-h)] px-4 text-sm rounded-xl",
-  lg: "h-[var(--control-h-lg)] px-5 text-[15px] rounded-xl",
+  sm: `${CONTROL_BOX.sm} px-3 text-[13px]`,
+  md: `${CONTROL_BOX.md} px-4 text-sm`,
+  lg: `${CONTROL_BOX.lg} px-5 text-[15px]`,
 };
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -92,4 +100,12 @@ export function Button({
       {content}
     </button>
   );
+}
+
+/**
+ * A control on its way (a Button, Input, Select, DateInput, TimeInput or Segmented whose value or label is data):
+ * the height and corner of a control of that size. className gives its width (default: all its parent gives).
+ */
+export function ControlSkeleton({ size = "md", className = "w-full" }: { size?: ControlSize; className?: string }) {
+  return <Skeleton className={`shrink-0 ${CONTROL_BOX[size]} ${className}`} />;
 }

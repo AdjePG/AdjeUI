@@ -3,6 +3,7 @@
 import { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { TONE_COLOR } from "../tokens/tone";
+import { Skeleton, TextSkeleton } from "../primitives/Skeleton";
 
 // Choosing, in one family. The SHAPE of the mark says how many you can
 // choose: round = only one, square = several. On, the mark fills (app
@@ -12,6 +13,9 @@ import { TONE_COLOR } from "../tokens/tone";
 //   <ChoiceOption multiple checked={...} onToggle={...}>Several</ChoiceOption>
 //   <ChoiceOption checked icon={<Car/>} mark={false}>Card</ChoiceOption>
 //   <ChoiceOption checked tone="positive" align="center" icon={<Up/>}>Income</ChoiceOption>
+
+// The row of an option, shared with the skeleton (its border is 2px).
+const ROW = "flex w-full items-center rounded-xl border-2";
 
 const SIZES = {
   sm: { mark: "h-4 w-4", square: "rounded-[5px]", check: 10, row: "px-2.5 py-2 text-[13px]", gap: "gap-2" },
@@ -114,7 +118,7 @@ export function ChoiceOption({
       disabled={disabled}
       onClick={onToggle}
       style={toneStyle}
-      className={`group flex w-full items-center rounded-xl border-2 text-left transition ${t.row} ${t.gap} ${frame} ${
+      className={`group ${ROW} text-left transition ${t.row} ${t.gap} ${frame} ${
         align === "center" ? "justify-center" : ""
       } ${disabled ? "cursor-default opacity-50" : "cursor-pointer"} ${checked ? "font-semibold" : ""} ${className}`}
     >
@@ -133,5 +137,28 @@ export function ChoiceOption({
       {/* Without a mark on the left the check shows here: always ONE "chosen" signal. */}
       {!mark && checked && <Check size={15} className="ml-auto shrink-0" style={{ color: color ?? "var(--accent-blue)" }} />}
     </button>
+  );
+}
+
+/** A ChoiceOption on its way (options that come from the data, a quiz): its frame, its mark and a line of text. */
+export function ChoiceOptionSkeleton({
+  size = "md",
+  mark = true,
+  multiple = false,
+  className = "",
+}: {
+  size?: ChoiceSize;
+  /** false = the card style, with no mark on the left. */
+  mark?: boolean;
+  /** Square mark (several can be chosen). */
+  multiple?: boolean;
+  className?: string;
+}) {
+  const t = SIZES[size];
+  return (
+    <div className={`${ROW} border-[var(--border)] ${t.row} ${t.gap} ${className}`}>
+      {mark && <Skeleton className={`shrink-0 ${t.mark} ${multiple ? t.square : "rounded-full"}`} />}
+      <TextSkeleton className="w-2/5" />
+    </div>
   );
 }

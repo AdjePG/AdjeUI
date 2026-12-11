@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Overline } from "../AdjeUI.LibraryCore/src";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { Overline, Switch } from "../AdjeUI.LibraryCore/src";
 
 // Pieces shared by every section of the demo.
 
@@ -15,11 +15,27 @@ export function Section({ id, title, subtitle, children }: { id: string; title: 
   );
 }
 
-export function Block({ name, children }: { name: string; children: ReactNode }) {
+// Whether every block shows its skeleton: the switch in the page header turns them all; each block also has its own.
+export const SkeletonsContext = createContext(false);
+
+// A demo block. With `skeleton`, a switch beside its name swaps the component for its skeleton in the same place,
+// to check that nothing moves when the data arrives.
+export function Block({ name, skeleton, children }: { name: string; skeleton?: ReactNode; children: ReactNode }) {
+  const all = useContext(SkeletonsContext);
+  const [loading, setLoading] = useState(all);
+  useEffect(() => setLoading(all), [all]);
   return (
     <div className="flex flex-col gap-2">
-      <Overline>{name}</Overline>
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
+      <div className="flex items-start justify-between gap-3">
+        <Overline>{name}</Overline>
+        {skeleton && (
+          <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-muted">
+            Loading
+            <Switch size="sm" checked={loading} onChange={setLoading} label={`${name}: loading`} />
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">{skeleton && loading ? skeleton : children}</div>
     </div>
   );
 }

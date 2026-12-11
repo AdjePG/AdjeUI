@@ -4,7 +4,7 @@ import { forwardRef, InputHTMLAttributes, TextareaHTMLAttributes, useState } fro
 import { Eye, EyeOff } from "lucide-react";
 import { useFieldControlId, useFieldErrorId, useFieldInvalid } from "./Field";
 import { IconButton } from "../controls/IconButton";
-import type { ControlSize } from "../controls/Button";
+import { CONTROL_BOX, type ControlSize } from "../controls/Button";
 
 // Shared skin of the fields (border, background, focus), without size. The
 // background is --field-bg, which theme.css sets by layers: white straight on
@@ -20,9 +20,9 @@ export const inputCls = `${inputBase} rounded-xl px-3 py-2 text-sm`;
 
 /** Size classes shared by Input and Select: the same heights, radii and type as Button. */
 export const INPUT_SIZES: Record<ControlSize, string> = {
-  sm: "h-[var(--control-h-sm)] px-2.5 text-[13px] rounded-lg",
-  md: "h-[var(--control-h)] px-3 text-sm rounded-xl",
-  lg: "h-[var(--control-h-lg)] px-3.5 text-[15px] rounded-xl",
+  sm: `${CONTROL_BOX.sm} px-2.5 text-[13px]`,
+  md: `${CONTROL_BOX.md} px-3 text-sm`,
+  lg: `${CONTROL_BOX.lg} px-3.5 text-[15px]`,
 };
 
 const invalidCls = "!border-[var(--negative)]";

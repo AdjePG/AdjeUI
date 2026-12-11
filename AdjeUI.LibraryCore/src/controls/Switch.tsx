@@ -1,5 +1,7 @@
 "use client";
 
+import { Skeleton } from "../primitives/Skeleton";
+
 // On/off toggle: "this is enabled or not". Choosing between options is
 // ChoiceOption. Sizes sm / md / lg match the ChoiceOption mark, so the two read
 // as relatives when they share a row.
@@ -46,4 +48,9 @@ export function Switch({
       />
     </button>
   );
+}
+
+/** A Switch on its way (a setting not yet read): its track, the same size. */
+export function SwitchSkeleton({ size = "md" }: { size?: SwitchSize }) {
+  return <Skeleton className={`shrink-0 rounded-full ${SIZES[size].track}`} />;
 }

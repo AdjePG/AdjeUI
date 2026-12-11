@@ -3,6 +3,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, LucideIcon, X, XCircle } from "lucide-react";
 import { TONE_COLOR, type Tone } from "../tokens/tone";
+import { floatingCls } from "../primitives/Floating";
 
 type ToastType = "success" | "error" | "info" | "warning";
 
@@ -72,7 +73,7 @@ function ToastList({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: n
             key={t.id}
             type="button"
             onClick={() => onDismiss(t.id)}
-            className="group card blue-shadow py-2.5 pl-2.5 pr-3 w-full flex items-center gap-2.5 text-left text-[13px] toast-in"
+            className={`group ${floatingCls("sm")} py-2.5 pl-2.5 pr-3 flex items-center gap-2.5 text-left text-[13px]`}
             title="Click to dismiss"
           >
             <span
