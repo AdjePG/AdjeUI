@@ -212,7 +212,7 @@ re-exports but are **deprecated**; import from plain `adje-shared-ui`.
   for every caller, and `loading` already means other things here (Button: an action runs; Drawer: wait before
   showing; Calendar: dim the month). Its props are only the ones that change the shape (`size`, `shape`,
   `lines`, `rows`, `hint`, `subtitle`…); `className` gives the width where the content would.
-  - All are built on `Skeleton` (a shimmer block, `className` = the shape) and `TextSkeleton` (lines as
+  - All are built on `Skeleton` (a block that fades softly in and out, `className` = the shape) and `TextSkeleton` (lines as
     tall as the text they stand for: it takes the font size and line height of its class or its parent and
     draws the bar where the letters sit). Every one is `aria-hidden`; `PageSkeleton` says "Loading" to
     screen readers once for the page.
@@ -301,6 +301,10 @@ Since then, without a new number:
   `TabsSkeleton`, `SwitchSkeleton`, `ChoiceOptionSkeleton`, `FieldSkeleton`, `StatSkeleton`,
   `ProgressBarSkeleton`, `PaginationSkeleton`, `TableSkeleton`, `PageHeaderSkeleton`, `SectionTitleSkeleton`;
   and for the layouts apps repeat, `ListRowSkeleton`, `ListSkeleton`, `BannerCardSkeleton`, `PageSkeleton`.
+  A ringed avatar over something else (BannerCardSkeleton's face over the banner, the avatars of an
+  AvatarStackSkeleton) sits on the card's colour, so the see-through skeleton is one tone across it.
+  A skeleton fades softly in and out (`.skeleton`); a fade is not movement, so it keeps going with reduced
+  motion.
   `Skeleton` takes `style` too, and keeps its 8px corner only when its class gives none. The demo has a
   "Loading" switch on each block that has one. House rule "Loading" says how to use them.
 - **`Floating`** (new, primitives): the box of whatever floats over the page (a notice, a bar held at the

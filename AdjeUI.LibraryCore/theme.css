@@ -324,23 +324,16 @@ html :where(.card) {
   animation: spinner-turn 0.8s linear infinite;
 }
 
-@keyframes skeleton-shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
+/* A skeleton breathes: a slow, slight fade, so it reads as loading without
+   drawing the eye. A fade is not movement, so it stays with reduced motion. */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.6;
   }
 }
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--hover) 25%,
-    var(--border) 50%,
-    var(--hover) 75%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  background: var(--hover);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
 }
 
 /* Side drawer */
@@ -386,7 +379,6 @@ html :where(.card) {
   .drawer-in,
   .drawer-fade,
   .toast-in,
-  .skeleton,
   .sidenav-backdrop {
     animation: none;
   }

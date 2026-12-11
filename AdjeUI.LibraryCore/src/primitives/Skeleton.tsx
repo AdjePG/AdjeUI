@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 // two and measured like it, so nothing moves when the data arrives: `{data ? <Stat … /> : <StatSkeleton />}`.
 
 /**
- * Animated shimmer block; className gives the shape ("h-4 w-32", "w-9 h-9 rounded-full"), `style` a measure that
+ * Placeholder block that fades softly in and out; className gives the shape ("h-4 w-32", "w-9 h-9 rounded-full"), `style` a measure that
  * comes from a number. Its own corner (8px) unless the shape gives one.
  */
 export function Skeleton({ className = "", style }: { className?: string; style?: CSSProperties }) {

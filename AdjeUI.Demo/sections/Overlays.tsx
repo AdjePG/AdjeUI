@@ -4,7 +4,6 @@ import {
   Menu,
   Popover,
   Button,
-  Card,
   ConfirmDialog,
   Drawer,
   Field,
@@ -40,7 +39,11 @@ function ShortcutsMenuBlock() {
   useShortcuts(items);
 
   return (
-    <Block name="Menu: separators + keyboard shortcuts (useShortcuts wires them up, even with the menu closed)">
+    <Block
+      name="Menu · useShortcuts"
+      text="A list of actions with separators and shortcuts. useShortcuts makes them work with the menu closed: try Ctrl/⌘+E."
+      props="items (icon, hint, active, danger, shortcut, separator) · title · onPick"
+    >
       <Popover
         align="start"
         width={260}
@@ -52,7 +55,6 @@ function ShortcutsMenuBlock() {
       >
         {({ close }) => <Menu title="Actions" onPick={close} items={items} />}
       </Popover>
-      <span className="text-[12px] text-muted">Try Ctrl/⌘+E or Ctrl/⌘+D without opening the menu.</span>
     </Block>
   );
 }
@@ -89,74 +91,74 @@ export function OverlaysSection() {
     <Section
       id="overlays"
       title="Overlays"
-      subtitle="src/overlays — Modal and Drawer with their own action zone (footer), ConfirmDialog, HelpTip and toasts"
+      subtitle="What opens over the page."
     >
-      <Card className="flex flex-col gap-4">
-        <Block name="Modal (size md / lg) · Drawer (normal / wide)">
-          <Button onClick={() => openModal(false)}>Open Modal</Button>
-          <Button variant="outline" onClick={() => openModal(true)}>Modal lg</Button>
-          <Button onClick={() => openDrawer(false)}>Open Drawer</Button>
-          <Button variant="outline" onClick={() => openDrawer(true)}>Drawer wide</Button>
-        </Block>
-        <Block name="ConfirmDialog (danger / neutral with cancelLabel and an async onConfirm: busy button, closes when it resolves)">
-          <Button variant="danger" onClick={() => setConfirm(true)}>Delete something…</Button>
-          <Button variant="outline" onClick={() => setConfirmSoft(true)}>Publish…</Button>
-        </Block>
-        <Block name="Toast: success · error · warning · info">
-          <Button size="sm" variant="outline" onClick={() => toast("Saved successfully.", "success")}>success</Button>
-          <Button size="sm" variant="outline" onClick={() => toast("Could not save.", "error")}>error</Button>
-          <Button size="sm" variant="outline" onClick={() => toast("Check the fields.", "warning")}>warning</Button>
-          <Button size="sm" variant="outline" onClick={() => toast("An informational toast.", "info")}>info</Button>
-        </Block>
-        <Block name="Popover + Menu (click outside / Escape closes; placement top|bottom; align start|end|stretch)">
-          <Popover
-            align="start"
-            width={240}
-            trigger={({ open, toggle }) => (
-              <Button variant="outline" onClick={toggle} className={open ? "!bg-[var(--hover)]" : ""}>
-                <Settings size={14} /> Actions menu <ChevronsUpDown size={13} />
-              </Button>
-            )}
-          >
-            {({ close }) => (
-              <Menu
-                title="Actions"
-                onPick={close}
-                items={[
-                  { label: "Edit", icon: <Pencil size={15} />, onClick: () => toast("Edit", "info") },
-                  { label: "Duplicate", hint: "Copy without students", icon: <Copy size={15} />, onClick: () => toast("Duplicate", "info") },
-                  { label: "Active", icon: <Filter size={15} />, active: true },
-                  { label: "Delete", icon: <Trash2 size={15} />, danger: true, onClick: () => toast("Delete", "warning") },
-                ]}
-              />
-            )}
-          </Popover>
-          <Popover
-            placement="top"
-            align="end"
-            width={260}
-            trigger={({ toggle }) => (
-              <Button variant="ghost" onClick={toggle}>
-                <Bell size={14} /> Free content (top)
-              </Button>
-            )}
-          >
-            <div className="p-3 text-[13px]">
-              <b>Any content.</b>
-              <p className="text-muted mt-1">A Popover does not have to be a Menu: notification bell, site switcher, filters…</p>
-            </div>
-          </Popover>
-        </Block>
-        <ShortcutsMenuBlock />
-        <Block name="HelpTip (hover/focus, formatting with p/ul/b, never leaves the screen)">
-          <span className="text-sm text-muted inline-flex items-center gap-1">
-            Contextual help <HelpTip label="HelpTip"><p>A tooltip with <b>formatting</b>.</p><ul><li>Hover only</li><li>Never leaves the screen</li></ul></HelpTip>
-          </span>
-          <span className="text-sm text-muted inline-flex items-center gap-1 ml-auto">
-            Stuck to the right edge <HelpTip><p>It is clamped to the viewport instead of overflowing.</p></HelpTip>
-          </span>
-        </Block>
-      </Card>
+      <Block name="Modal" text="A dialog with its actions at the foot." props="size: md · lg · xl · title · footer">
+        <Button onClick={() => openModal(false)}>Open Modal</Button>
+        <Button variant="outline" onClick={() => openModal(true)}>Modal lg</Button>
+      </Block>
+      <Block name="Drawer" text="A panel from the side: the content scrolls, the actions at the foot stay." props="wide · icon · title · footer">
+        <Button onClick={() => openDrawer(false)}>Open Drawer</Button>
+        <Button variant="outline" onClick={() => openDrawer(true)}>Drawer wide</Button>
+      </Block>
+      <Block name="ConfirmDialog" text="Asks before acting. With an async onConfirm the button stays busy until it is done." props="danger · confirmLabel · cancelLabel · onConfirm">
+        <Button variant="danger" onClick={() => setConfirm(true)}>Delete something…</Button>
+        <Button variant="outline" onClick={() => setConfirmSoft(true)}>Publish…</Button>
+      </Block>
+      <Block name="Toast" text="A short notice at the foot of the page." props="tone: success · error · warning · info">
+        <Button size="sm" variant="outline" onClick={() => toast("Saved successfully.", "success")}>success</Button>
+        <Button size="sm" variant="outline" onClick={() => toast("Could not save.", "error")}>error</Button>
+        <Button size="sm" variant="outline" onClick={() => toast("Check the fields.", "warning")}>warning</Button>
+        <Button size="sm" variant="outline" onClick={() => toast("An informational toast.", "info")}>info</Button>
+      </Block>
+      <Block name="Popover" text="Opens on a click and closes outside or with Escape. A Menu, or anything else." props="placement: top · bottom · align: start · end · stretch · width">
+        <Popover
+          align="start"
+          width={240}
+          trigger={({ open, toggle }) => (
+            <Button variant="outline" onClick={toggle} className={open ? "!bg-[var(--hover)]" : ""}>
+              <Settings size={14} /> Actions menu <ChevronsUpDown size={13} />
+            </Button>
+          )}
+        >
+          {({ close }) => (
+            <Menu
+              title="Actions"
+              onPick={close}
+              items={[
+                { label: "Edit", icon: <Pencil size={15} />, onClick: () => toast("Edit", "info") },
+                { label: "Duplicate", hint: "Copy without students", icon: <Copy size={15} />, onClick: () => toast("Duplicate", "info") },
+                { label: "Active", icon: <Filter size={15} />, active: true },
+                { label: "Delete", icon: <Trash2 size={15} />, danger: true, onClick: () => toast("Delete", "warning") },
+              ]}
+            />
+          )}
+        </Popover>
+        <Popover
+          placement="top"
+          align="end"
+          width={260}
+          trigger={({ toggle }) => (
+            <Button variant="ghost" onClick={toggle}>
+              <Bell size={14} /> Free content (top)
+            </Button>
+          )}
+        >
+          <div className="p-3 text-[13px]">
+            <b>Any content.</b>
+            <p className="text-muted mt-1">A Popover does not have to be a Menu: notification bell, site switcher, filters…</p>
+          </div>
+        </Popover>
+      </Block>
+      <ShortcutsMenuBlock />
+      <Block name="HelpTip" text="Help on hover or focus, with formatting. It never leaves the screen." props="label · children (p, ul, b)">
+        <span className="text-sm text-muted inline-flex items-center gap-1">
+          Contextual help <HelpTip label="HelpTip"><p>A tooltip with <b>formatting</b>.</p><ul><li>Hover only</li><li>Never leaves the screen</li></ul></HelpTip>
+        </span>
+        <span className="text-sm text-muted inline-flex items-center gap-1 ml-auto">
+          Stuck to the right edge <HelpTip><p>It is clamped to the viewport instead of overflowing.</p></HelpTip>
+        </span>
+      </Block>
 
       <Modal
         open={modal}

@@ -3,7 +3,6 @@ import { Package, Pencil, Trash2, Wallet } from "lucide-react";
 import {
   Calendar,
   CalendarTipRow,
-  Card,
   IconButton,
   Pagination,
   PaginationSkeleton,
@@ -65,131 +64,136 @@ export function DataSection() {
   const [page, setPage] = useState(1);
   const [day, setDay] = useState<string | null>(null);
   return (
-    <Section id="data" title="Data" subtitle="src/data — indicators, table, progress and pagination">
-      <Card className="flex flex-col gap-4">
-        <Block
-          name="Stat: tone (neutral, positive, negative, accent) + icon / hint / help · StatSkeleton (hint)"
-          skeleton={
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
-              <StatSkeleton />
-              <StatSkeleton hint />
-              <StatSkeleton />
-              <StatSkeleton hint />
-            </div>
-          }
-        >
+    <Section id="data" title="Data" subtitle="Figures, progress, tables and dates.">
+      <Block
+        name="Stat"
+        text="One figure with its label."
+        props="tone: neutral · positive · negative · accent · icon · hint · help"
+        skeleton={
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
-            <Stat label="Products" value={57} icon={<Package size={14} />} />
-            <Stat label="Published" value={12} tone="positive" hint="2 paused" />
-            <Stat label="Average margin" value="44%" tone="accent" help={<p>Profit / sale price.</p>} />
-            <Stat label="Losses" value={2} tone="negative" icon={<Wallet size={14} />} hint="This month" />
+            <StatSkeleton />
+            <StatSkeleton hint />
+            <StatSkeleton />
+            <StatSkeleton hint />
           </div>
-        </Block>
-        <Block
-          name="Table (horizontal scroll if it does not fit; th/td without classes; wrapperClassName on the scroll box) · TableSkeleton (rows, columns, head = the real column names)"
-          skeleton={
-            <div className="w-full">
-              <TableSkeleton
-                rows={3}
-                actions={2}
-                head={["Product", "Status", "Tags", <span key="p" className="block text-right">Price</span>, <span key="a" className="block text-right">Actions</span>]}
-                wrapperClassName="rounded-xl border border-[var(--border)] px-2"
-              />
-            </div>
-          }
-        >
-          <div className="w-full">
-            <Table minWidth={520} wrapperClassName="rounded-xl border border-[var(--border)] px-2">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Status</th>
-                  <th>Tags</th>
-                  <th className="!text-right">Price</th>
-                  <th className="!text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>2D Smiley</td>
-                  <td><Pill color={palette("green", 600)}>Published</Pill></td>
-                  <td className="text-muted">graphic tee, funny</td>
-                  <td className="text-right font-semibold">$24.99</td>
-                  <td className="text-right">
-                    <IconButton label="Edit" size="sm" onClick={() => {}}><Pencil size={13} /></IconButton>
-                    <IconButton label="Delete" size="sm" tone="danger" onClick={() => {}}><Trash2 size={13} /></IconButton>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Vespa Mug</td>
-                  <td><Pill>Idea</Pill></td>
-                  <td className="text-muted">vespa, retro</td>
-                  <td className="text-right font-semibold">$14.99</td>
-                  <td className="text-right">
-                    <IconButton label="Edit" size="sm" onClick={() => {}}><Pencil size={13} /></IconButton>
-                    <IconButton label="Delete" size="sm" tone="danger" onClick={() => {}}><Trash2 size={13} /></IconButton>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Poster Kharis</td>
-                  <td><Pill color={palette("amber", 600)}>Pending</Pill></td>
-                  <td className="text-muted">wall art</td>
-                  <td className="text-right font-semibold">$19.99</td>
-                  <td className="text-right">
-                    <IconButton label="Edit" size="sm" onClick={() => {}}><Pencil size={13} /></IconButton>
-                    <IconButton label="Delete" size="sm" tone="danger" onClick={() => {}}><Trash2 size={13} /></IconButton>
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
-          </div>
-        </Block>
-        <Block
-          name="ProgressBar: tone (accent, positive, negative) + max · ProgressBarSkeleton"
-          skeleton={
-            <div className="w-full flex flex-col gap-2">
-              <ProgressBarSkeleton />
-              <ProgressBarSkeleton />
-              <ProgressBarSkeleton />
-              <div className="flex items-center gap-2">
-                <div className="flex-1"><ProgressBarSkeleton /></div>
-                <span className="text-[12px] text-muted shrink-0">3 of 8 (max)</span>
-              </div>
-            </div>
-          }
-        >
+        }
+      >
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full">
+          <Stat label="Products" value={57} icon={<Package size={14} />} />
+          <Stat label="Published" value={12} tone="positive" hint="2 paused" />
+          <Stat label="Average margin" value="44%" tone="accent" help={<p>Profit / sale price.</p>} />
+          <Stat label="Losses" value={2} tone="negative" icon={<Wallet size={14} />} hint="This month" />
+        </div>
+      </Block>
+      <Block
+        name="ProgressBar"
+        text="How far along something is."
+        props="tone: accent · positive · negative · max"
+        skeleton={
           <div className="w-full flex flex-col gap-2">
-            <ProgressBar value={72} />
-            <ProgressBar value={100} tone="positive" />
-            <ProgressBar value={31} tone="negative" />
+            <ProgressBarSkeleton />
+            <ProgressBarSkeleton />
+            <ProgressBarSkeleton />
             <div className="flex items-center gap-2">
-              <div className="flex-1"><ProgressBar value={3} max={8} /></div>
+              <div className="flex-1"><ProgressBarSkeleton /></div>
               <span className="text-[12px] text-muted shrink-0">3 of 8 (max)</span>
             </div>
           </div>
-        </Block>
-        <Block
-          name="Calendar: days (content in the middle, color or bands, badges along the bottom, tooltip), selected + onSelect, legend (swatch / dot), fill, loading, showNavigation · while loading: its own grid with loading (the days are not data)"
-          skeleton={
-            <div className="w-full max-w-3xl">
-              <Calendar
-                loading
-                legend={[
-                  { label: "Available", color: palette("blue", 500) },
-                  { label: "Fully booked", color: palette("red", 500) },
-                  { label: "Holiday", color: palette("orange", 600), kind: "dot" },
-                  { label: "Maintenance", color: palette("purple", 500), kind: "dot" },
-                ]}
-              />
-              <p className="mt-2 text-[12px] text-muted">onSelect: —</p>
-            </div>
-          }
-        >
+        }
+      >
+        <div className="w-full flex flex-col gap-2">
+          <ProgressBar value={72} />
+          <ProgressBar value={100} tone="positive" />
+          <ProgressBar value={31} tone="negative" />
+          <div className="flex items-center gap-2">
+            <div className="flex-1"><ProgressBar value={3} max={8} /></div>
+            <span className="text-[12px] text-muted shrink-0">3 of 8 (max)</span>
+          </div>
+        </div>
+      </Block>
+      <Block
+        name="Table"
+        text="Scrolls sideways when it doesn't fit; th and td need no classes. Its skeleton keeps the real column names."
+        props="minWidth · wrapperClassName"
+        skeleton={
+          <div className="w-full">
+            <TableSkeleton
+              rows={3}
+              actions={2}
+              head={["Product", "Status", "Tags", <span key="p" className="block text-right">Price</span>, <span key="a" className="block text-right">Actions</span>]}
+              wrapperClassName="rounded-xl border border-[var(--border)] px-2"
+            />
+          </div>
+        }
+      >
+        <div className="w-full">
+          <Table minWidth={520} wrapperClassName="rounded-xl border border-[var(--border)] px-2">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Status</th>
+                <th>Tags</th>
+                <th className="!text-right">Price</th>
+                <th className="!text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2D Smiley</td>
+                <td><Pill color={palette("green", 600)}>Published</Pill></td>
+                <td className="text-muted">graphic tee, funny</td>
+                <td className="text-right font-semibold">$24.99</td>
+                <td className="text-right">
+                  <IconButton label="Edit" size="sm" onClick={() => {}}><Pencil size={13} /></IconButton>
+                  <IconButton label="Delete" size="sm" tone="danger" onClick={() => {}}><Trash2 size={13} /></IconButton>
+                </td>
+              </tr>
+              <tr>
+                <td>Vespa Mug</td>
+                <td><Pill>Idea</Pill></td>
+                <td className="text-muted">vespa, retro</td>
+                <td className="text-right font-semibold">$14.99</td>
+                <td className="text-right">
+                  <IconButton label="Edit" size="sm" onClick={() => {}}><Pencil size={13} /></IconButton>
+                  <IconButton label="Delete" size="sm" tone="danger" onClick={() => {}}><Trash2 size={13} /></IconButton>
+                </td>
+              </tr>
+              <tr>
+                <td>Poster Kharis</td>
+                <td><Pill color={palette("amber", 600)}>Pending</Pill></td>
+                <td className="text-muted">wall art</td>
+                <td className="text-right font-semibold">$19.99</td>
+                <td className="text-right">
+                  <IconButton label="Edit" size="sm" onClick={() => {}}><Pencil size={13} /></IconButton>
+                  <IconButton label="Delete" size="sm" tone="danger" onClick={() => {}}><Trash2 size={13} /></IconButton>
+                </td>
+              </tr>
+            </tbody>
+          </Table>
+        </div>
+      </Block>
+      <Block
+        name="Pagination"
+        text="The pages of a list, with its total."
+        props="page · pageCount · total · noun · onPage"
+        skeleton={
+          <div className="w-full">
+            <PaginationSkeleton />
+          </div>
+        }
+      >
+        <div className="w-full">
+          <Pagination page={page} pageCount={5} total={102} onPage={setPage} noun="products" />
+        </div>
+      </Block>
+      <Block
+        name="Calendar"
+        text="A month: each day with content, a colour or bands, badges and a tooltip. While loading it keeps its grid."
+        props="days · selected · onSelect · legend · fill · loading · showNavigation"
+        skeleton={
           <div className="w-full max-w-3xl">
             <Calendar
-              days={sampleDays()}
-              selected={day}
-              onSelect={setDay}
+              loading
               legend={[
                 { label: "Available", color: palette("blue", 500) },
                 { label: "Fully booked", color: palette("red", 500) },
@@ -197,22 +201,25 @@ export function DataSection() {
                 { label: "Maintenance", color: palette("purple", 500), kind: "dot" },
               ]}
             />
-            <p className="mt-2 text-[12px] text-muted">onSelect: {day ?? "—"}</p>
+            <p className="mt-2 text-[12px] text-muted">onSelect: —</p>
           </div>
-        </Block>
-        <Block
-          name="Pagination (page, pageCount, total, noun) · PaginationSkeleton (pages)"
-          skeleton={
-            <div className="w-full">
-              <PaginationSkeleton />
-            </div>
-          }
-        >
-          <div className="w-full">
-            <Pagination page={page} pageCount={5} total={102} onPage={setPage} noun="products" />
-          </div>
-        </Block>
-      </Card>
+        }
+      >
+        <div className="w-full max-w-3xl">
+          <Calendar
+            days={sampleDays()}
+            selected={day}
+            onSelect={setDay}
+            legend={[
+              { label: "Available", color: palette("blue", 500) },
+              { label: "Fully booked", color: palette("red", 500) },
+              { label: "Holiday", color: palette("orange", 600), kind: "dot" },
+              { label: "Maintenance", color: palette("purple", 500), kind: "dot" },
+            ]}
+          />
+          <p className="mt-2 text-[12px] text-muted">onSelect: {day ?? "—"}</p>
+        </div>
+      </Block>
     </Section>
   );
 }

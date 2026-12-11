@@ -152,7 +152,7 @@ function Showcase() {
         />
 
         <SkeletonsContext.Provider value={skeletons}>
-          <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-5 flex flex-col gap-8">
+          <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-5 flex flex-col gap-12">
             <TokensSection />
             <PrimitivesSection />
             <ControlsSection />

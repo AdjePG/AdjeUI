@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Skeleton, TextSkeleton } from "../primitives/Skeleton";
-import { AvatarSkeleton } from "../primitives/Avatar";
+import { AvatarSkeleton, RingedAvatarSkeleton } from "../primitives/Avatar";
 import { ControlSkeleton } from "../controls/Button";
 import { PageHeaderSkeleton } from "./PageHeader";
 import { SectionTitleSkeleton } from "./SectionTitle";
@@ -66,7 +66,7 @@ export function BannerCardSkeleton({
       <Skeleton className={`w-full rounded-none ${banner}`} />
       <div className={`flex flex-1 flex-col gap-3 px-4 pb-4 ${face === "none" ? "pt-4" : ""}`}>
         {/* The card's colour rings the face, cut out of the banner. */}
-        {face !== "none" && <AvatarSkeleton size="lg" shape={face} className="relative -mt-6 ring-4 ring-[var(--card)]" />}
+        {face !== "none" && <RingedAvatarSkeleton size="lg" shape={face} ring="ring-4 ring-[var(--card)]" className="relative -mt-6" />}
         <div className="min-w-0">
           <TextSkeleton className="w-3/5 text-base leading-snug" />
           {subtitle && <TextSkeleton className="mt-1.5 w-2/5 text-xs" />}

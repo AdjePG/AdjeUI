@@ -129,6 +129,29 @@ export function AvatarSkeleton({ size = "md", shape = "circle", className = "" }
   return <Skeleton className={`${SIZES[size]} ${shapeOf(shape, size)} shrink-0 ${className}`} />;
 }
 
+/**
+ * An AvatarSkeleton ringed in the card's colour over something else (a banner, the avatar before it in a stack). The
+ * skeleton is see-through, so it sits on the card's colour too: otherwise what it overlaps shows through half of it.
+ * Not public: what BannerCardSkeleton and AvatarStackSkeleton share.
+ */
+export function RingedAvatarSkeleton({
+  size,
+  shape,
+  ring,
+  className = "",
+}: {
+  size: AvatarSize;
+  shape: "circle" | "square";
+  ring: string;
+  className?: string;
+}) {
+  return (
+    <span className={`block w-fit shrink-0 bg-[var(--card)] ${shapeOf(shape, size)} ${ring} ${className}`}>
+      <AvatarSkeleton size={size} shape={shape} />
+    </span>
+  );
+}
+
 /** An AvatarStack on its way: `count` overlapping avatars. */
 export function AvatarStackSkeleton({
   count = 3,
@@ -144,7 +167,7 @@ export function AvatarStackSkeleton({
   return (
     <span className={`inline-flex items-center ${className}`}>
       {Array.from({ length: count }, (_, i) => (
-        <AvatarSkeleton key={i} size={size} shape={shape} className={`${STACK_RING} ${i > 0 ? "-ml-2" : ""}`} />
+        <RingedAvatarSkeleton key={i} size={size} shape={shape} ring={STACK_RING} className={i > 0 ? "-ml-2" : ""} />
       ))}
     </span>
   );
