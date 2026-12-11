@@ -29,7 +29,8 @@ import { sideNavState, useIsMobile, useSideNavCompact, useSideNavState } from ".
 import { Popover } from "../overlays/Popover";
 import { Menu, type MenuItem } from "../overlays/Menu";
 import { IconButton } from "../controls/IconButton";
-import { Avatar } from "../primitives/Avatar";
+import { Avatar, AvatarSkeleton } from "../primitives/Avatar";
+import { Skeleton, TextSkeleton } from "../primitives/Skeleton";
 import { useEscape } from "../internal/layers";
 import type { LinkLike } from "../internal/link";
 
@@ -64,7 +65,7 @@ function RailRow<C extends ElementType = "button">({
     <Tag
       {...(Tag === "button" ? { type: "button" } : null)}
       {...rest}
-      className={`flex items-center gap-2.5 rounded-xl text-left transition w-full min-w-0 overflow-hidden px-2 py-2 ${
+      className={`${RAIL_ROW} transition ${
         active ? "bg-[var(--hover)]" : "hover:bg-[var(--hover)]"
       } ${className}`}
     >
@@ -77,6 +78,11 @@ function RailRow<C extends ElementType = "button">({
 }
 
 const ICON_SLOT = "relative inline-flex items-center justify-center w-8 h-8 shrink-0";
+
+// The rail itself, its row and its bottom zone: shared with the skeleton.
+const RAIL = "sidenav h-full min-h-0 custom-scrollbar scroll-no-gutter flex flex-col bg-[var(--secondary)] border-r border-[var(--border)] px-3 py-4 gap-3";
+const RAIL_ROW = "flex items-center gap-2.5 rounded-xl text-left w-full min-w-0 overflow-hidden px-2 py-2";
+const BOTTOM = "flex flex-col gap-1 shrink-0 pt-3 border-t border-[var(--border)]";
 
 /** A rail row's height (a 32px icon slot and py-2) and the gap between rows (gap-1). */
 const ROW = 48;
@@ -220,7 +226,7 @@ export function SideNav({
     <>
       <nav
         ref={navRef}
-        className="sidenav h-full min-h-0 custom-scrollbar scroll-no-gutter flex flex-col bg-[var(--secondary)] border-r border-[var(--border)] px-3 py-4 gap-3"
+        className={RAIL}
         data-open={open || undefined}
         data-moving={moving || undefined}
         data-collapsed={collapsed || undefined}
@@ -287,7 +293,7 @@ export function SideNav({
         )}
 
         {(bottom || mobileAction) && (
-          <div className="flex flex-col gap-1 shrink-0 pt-3 border-t border-[var(--border)]">
+          <div className={BOTTOM}>
             {compact && bottomCompact !== undefined ? bottomCompact : bottom}
             {mobileAction && <SideNavAction onClick={mobileAction.onClick} icon={mobileAction.icon} label={mobileAction.label} />}
           </div>
@@ -523,5 +529,54 @@ export function SideNavUser({
         </>
       )}
     </Popover>
+  );
+}
+
+// Words of different lengths, in turn.
+const LABEL_WIDTHS = ["w-24", "w-20", "w-28", "w-16"];
+
+/**
+ * The SideNav on its way, while the app does not yet know who is in (the first load of the session): the rail at
+ * its width (folded too, as remembered), a brand row, `items` rows and `bottom` rows under the line (the last one a
+ * person). It counts as the SideNav: a PageHeader draws its ☰, and on a phone it opens off-canvas like the rail, so
+ * nothing moves when the real one takes its place.
+ */
+export function SideNavSkeleton({ items = 5, bottom = 2 }: { items?: number; bottom?: number }) {
+  const { open, collapsed, moving } = useSideNavState();
+  const compact = useSideNavCompact();
+  useEffect(() => {
+    sideNavState.mount();
+    return () => sideNavState.unmount();
+  }, []);
+  useEscape(sideNavState.close, open);
+  const label = (w: string, cls = "text-sm") => !compact && <TextSkeleton className={`${w} ${cls}`} />;
+  return (
+    <>
+      <nav aria-hidden className={RAIL} data-open={open || undefined} data-moving={moving || undefined} data-collapsed={collapsed || undefined}>
+        <div className={`${RAIL_ROW} shrink-0`}>
+          <Skeleton className="h-8 w-8 shrink-0" />
+          {label("w-24", "text-lg font-bold")}
+        </div>
+        <div className="flex min-h-12 flex-1 flex-col gap-1 overflow-hidden">
+          {Array.from({ length: items }, (_, i) => (
+            <div key={i} className={RAIL_ROW}>
+              <Skeleton className="h-8 w-8 shrink-0" />
+              {label(LABEL_WIDTHS[i % LABEL_WIDTHS.length])}
+            </div>
+          ))}
+        </div>
+        {bottom > 0 && (
+          <div className={BOTTOM}>
+            {Array.from({ length: bottom }, (_, i) => (
+              <div key={i} className={RAIL_ROW}>
+                {i === bottom - 1 ? <AvatarSkeleton /> : <Skeleton className="h-8 w-8 shrink-0" />}
+                {label(LABEL_WIDTHS[(i + 2) % LABEL_WIDTHS.length])}
+              </div>
+            ))}
+          </div>
+        )}
+      </nav>
+      {open && <div className="sidenav-backdrop md:hidden" onClick={sideNavState.close} aria-hidden />}
+    </>
   );
 }

@@ -22,6 +22,7 @@ import {
   PageHeader,
   Pill,
   SideNav,
+  SideNavSkeleton,
   Switch,
   ToastProvider,
   palette,
@@ -89,50 +90,55 @@ function Showcase() {
 
   return (
     <div className="app-shell">
-      <SideNav
-        top={
-          <SideNavBrand href="#tokens" title="AdjeUI" icon={<IconChip size="lg"><Sparkles size={16} /></IconChip>}>
-            AdjeUI <Pill color={palette("violet", 600)}>v4</Pill>
-          </SideNavBrand>
-        }
-        items={SECTIONS.map((s) => ({ href: `#${s.id}`, label: s.label, icon: s.icon }))}
-        activePath={`#${active}`}
-        bottom={
-          <>
-            <SideNavAction icon={<Bell size={17} className="text-muted" />} label="Notifications" badge={2} placement="top" popoverWidth={300}>
-              {({ close }) => (
-                <div className="p-1">
-                  <Overline as="div" className="px-2.5 pt-1.5 pb-1">Notifications</Overline>
-                  {["New component: SideNavAction", "The fixed palette now has 15 colors"].map((t) => (
-                    <button key={t} type="button" onClick={close} className="w-full flex items-start gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[var(--hover)]">
-                      <span className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 bg-[var(--accent-blue)]" />
-                      <span className="flex-1">{t}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </SideNavAction>
-            <SideNavUser
-              name="Adje"
-              subtitle={SITES.find((s) => s.id === site)!.name}
-              groups={[
-                {
-                  title: "You are in",
-                  items: SITES.map((s) => ({ key: s.id, label: s.name, hint: s.detail, active: s.id === site, onClick: () => setSite(s.id) })),
-                },
-                {
-                  title: "Account",
-                  items: [
-                    { label: `Theme: ${themeLabel}`, icon: <ThemeIcon size={16} />, onClick: cycleTheme },
-                    { label: "Repository", hint: "github.com/AdjePG/AdjeUI", icon: <ExternalLink size={16} />, onClick: () => window.open("https://github.com/AdjePG/AdjeUI", "_blank") },
-                    { label: "Sign out", icon: <LogOut size={16} />, danger: true, onClick: () => toast("Here the app would sign out.", "info") },
-                  ],
-                },
-              ]}
-            />
-          </>
-        }
-      />
+      {/* The Skeletons switch shows the rail on its way too (an app shows it while the session loads). */}
+      {skeletons ? (
+        <SideNavSkeleton items={SECTIONS.length} />
+      ) : (
+        <SideNav
+          top={
+            <SideNavBrand href="#tokens" title="AdjeUI" icon={<IconChip size="lg"><Sparkles size={16} /></IconChip>}>
+              AdjeUI <Pill color={palette("violet", 600)}>v4</Pill>
+            </SideNavBrand>
+          }
+          items={SECTIONS.map((s) => ({ href: `#${s.id}`, label: s.label, icon: s.icon }))}
+          activePath={`#${active}`}
+          bottom={
+            <>
+              <SideNavAction icon={<Bell size={17} className="text-muted" />} label="Notifications" badge={2} placement="top" popoverWidth={300}>
+                {({ close }) => (
+                  <div className="p-1">
+                    <Overline as="div" className="px-2.5 pt-1.5 pb-1">Notifications</Overline>
+                    {["New component: SideNavAction", "The fixed palette now has 15 colors"].map((t) => (
+                      <button key={t} type="button" onClick={close} className="w-full flex items-start gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-[var(--hover)]">
+                        <span className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 bg-[var(--accent-blue)]" />
+                        <span className="flex-1">{t}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </SideNavAction>
+              <SideNavUser
+                name="Adje"
+                subtitle={SITES.find((s) => s.id === site)!.name}
+                groups={[
+                  {
+                    title: "You are in",
+                    items: SITES.map((s) => ({ key: s.id, label: s.name, hint: s.detail, active: s.id === site, onClick: () => setSite(s.id) })),
+                  },
+                  {
+                    title: "Account",
+                    items: [
+                      { label: `Theme: ${themeLabel}`, icon: <ThemeIcon size={16} />, onClick: cycleTheme },
+                      { label: "Repository", hint: "github.com/AdjePG/AdjeUI", icon: <ExternalLink size={16} />, onClick: () => window.open("https://github.com/AdjePG/AdjeUI", "_blank") },
+                      { label: "Sign out", icon: <LogOut size={16} />, danger: true, onClick: () => toast("Here the app would sign out.", "info") },
+                    ],
+                  },
+                ]}
+              />
+            </>
+          }
+        />
+      )}
 
       <main id="demo-main" className="custom-scrollbar overflow-y-auto">
         <PageHeader

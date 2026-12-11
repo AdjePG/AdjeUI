@@ -29,7 +29,7 @@ One component per file, grouped by category in `src/`:
 | `src/forms` | Field (+ `useFieldInvalid`, `useFieldControlId`, `useFieldLabelId` for your own controls), Input, PasswordInput, Textarea, Select, ChipEditor, `useFormErrors` + `rules` (validation); RichTextEditor/RichText (separate entrypoint `adje-shared-ui/rich-text`) |
 | `src/overlays` | Modal, Drawer, ConfirmDialog, HelpTip, ToastProvider/useToast, Popover, Menu, `useShortcuts` (+ `formatShortcut`, `useIsMac`) |
 | `src/data` | Stat, ProgressBar, Pagination, Table, Calendar (+ `CalendarTipRow`, `calendarKey`) |
-| `src/layout` | PageHeader, SectionTitle, Collapsible, Carousel, SideNav + SideNavBrand/SideNavAction/SideNavUser, `sideNavState` + `useSideNavCompact`/`useIsMobile`, OverlayScrollbar, `useTheme`; ListRowSkeleton/ListSkeleton, BannerCardSkeleton, PageSkeleton (the layouts apps repeat) |
+| `src/layout` | PageHeader, SectionTitle, Collapsible, Carousel, SideNav + SideNavBrand/SideNavAction/SideNavUser/SideNavSkeleton, `sideNavState` + `useSideNavCompact`/`useIsMobile`, OverlayScrollbar, `useTheme`; ListRowSkeleton/ListSkeleton, BannerCardSkeleton, PageSkeleton (the layouts apps repeat) |
 
 Every component that shows data has its own skeleton beside it, in the same file: `CardSkeleton`, `IconChipSkeleton`,
 `PillSkeleton`, `AvatarSkeleton`/`AvatarStackSkeleton`, `CodeBlockSkeleton`, `ControlSkeleton` (Button, Input, Select,
@@ -209,8 +209,8 @@ re-exports but are **deprecated**; import from plain `adje-shared-ui`.
   measured like it (the same box, the same line heights, the same gaps), so nothing moves when the data
   arrives: `{data ? <Stat … /> : <StatSkeleton />}`. It is a component of its own, not a `loading` prop,
   because a skeleton has no data to give: a `loading` prop would make `label`, `value`, `options` optional
-  for every caller, and `loading` already means other things here (Button: an action runs; Drawer: wait before
-  showing; Calendar: dim the month). Its props are only the ones that change the shape (`size`, `shape`,
+  for every caller, and `loading` already means other things here (Button: an action runs; Calendar: dim
+  the month). Its props are only the ones that change the shape (`size`, `shape`,
   `lines`, `rows`, `hint`, `subtitle`…); `className` gives the width where the content would.
   - All are built on `Skeleton` (a block that fades softly in and out, `className` = the shape) and `TextSkeleton` (lines as
     tall as the text they stand for: it takes the font size and line height of its class or its parent and
@@ -220,8 +220,12 @@ re-exports but are **deprecated**; import from plain `adje-shared-ui`.
     `SectionTitleSkeleton right` and `PageHeaderSkeleton actions` the real buttons, and a page whose icon is
     known keeps its real `PageHeader` with `title={<TextSkeleton className="w-48" />}`.
   - Where the real thing is the frame, it stays: a `Carousel` holds its items' skeletons, a `Calendar` keeps
-    its own grid with `loading` (its days are not data), a `Drawer` waits with `loading`. Overlays,
-    SideNav, Toolbar, SectionNav, Collapsible, Overline, Empty and Spinner show no data of their own.
+    its own grid with `loading` (its days are not data). A `Drawer` (or a `Modal`) opens at once and shows the
+    skeletons of what it holds until its data is there. Overlays,
+    Toolbar, SectionNav, Collapsible, Overline, Empty and Spinner show no data of their own.
+  - `SideNavSkeleton` is the rail while the app does not yet know who is in (the session's first load): with
+    `PageSkeleton` beside it in the `.app-shell`, a signed-in screen is never blank. It counts as the SideNav (the
+    PageHeader draws its ☰) and keeps the folded width the person chose.
   - For the layouts every app repeats: `ListRowSkeleton` (32px picture, title, a line of detail, an
     action: 62px) and `ListSkeleton` (those rows in a card), `BannerCardSkeleton` (a card of a grid: banner,
     face over its edge, title, subtitle, buttons) and `PageSkeleton` (header and page column).
@@ -292,6 +296,11 @@ affects all of them.
 
 Since then, without a new number:
 
+- **A `Drawer` opens at once:** what inside is still on its way shows as its skeleton in the place it will
+  take. It no longer waits, hidden, for its content: its `loading` prop and `useDrawerPending` are gone (only
+  Solaula used them, and it no longer does).
+- **New `SideNavSkeleton`:** the rail on its way (brand, `items` rows, `bottom` rows ending in a person), for the
+  shell while the session loads. The demo's Skeletons switch shows it.
 - **Number inputs without up/down arrows** (`theme.css`): every `<Input type="number">` is typed, not
   stepped; no app hides the spinners on its own.
 - **Skeletons for every component that shows data** (new): `TextSkeleton` (lines as tall as the text they
@@ -375,10 +384,6 @@ Since then, without a new number:
   draws it just outside its icon. On the app gradient (a primary `Button`, the chosen
   `Segmented` option) it is white, a step further in; `Segmented`'s first and last buttons
   take the frame's corners so their outline is not cut.
-- **A `Drawer` opens with its content whole:** while `loading` (the owner's data) or a part inside
-  with its own (`useDrawerPending`) still loads, the panel is mounted but not shown, and it slides in
-  once everything is there. Never a spinner nor a panel filling in; load the data ahead and it opens at once.
-  While it waits it is transparent rather than hidden, so a field's `autoFocus` inside still takes the focus.
 - **New `PlainButton`:** a button with no look of its own (a tree's item, a table's cell) that brings
   `type="button"`, the focus outline and the disabled look, so an app never writes a bare `<button>`.
 - **`SectionTitle` is as tall as a small button,** with or without one, so sections side by side line up.

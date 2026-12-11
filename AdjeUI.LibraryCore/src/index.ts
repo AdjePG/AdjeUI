@@ -47,7 +47,7 @@ export { useFormErrors, rules, type RuleResult } from "./forms/validation";
 
 // overlays
 export { Modal } from "./overlays/Modal";
-export { Drawer, useDrawerPending } from "./overlays/Drawer";
+export { Drawer } from "./overlays/Drawer";
 export { ConfirmDialog } from "./overlays/ConfirmDialog";
 export { HelpTip } from "./overlays/HelpTip";
 export { ToastProvider, useToast } from "./overlays/Toast";
@@ -78,7 +78,7 @@ export { SectionTitle, SectionTitleSkeleton } from "./layout/SectionTitle";
 export { ListRowSkeleton, ListSkeleton, BannerCardSkeleton, PageSkeleton } from "./layout/LayoutSkeletons";
 export { SectionNav, type SectionNavItem } from "./layout/SectionNav";
 export { Collapsible } from "./layout/Collapsible";
-export { SideNav, SideNavBrand, SideNavButton, SideNavUser, SideNavAction } from "./layout/SideNav";
+export { SideNav, SideNavBrand, SideNavButton, SideNavUser, SideNavAction, SideNavSkeleton } from "./layout/SideNav";
 export { sideNavState, useSideNavState, useSideNavCompact, useIsMobile } from "./layout/sideNavState";
 export { OverlayScrollbar } from "./layout/OverlayScrollbar";
 export { useTheme, type Theme } from "./layout/theme";
