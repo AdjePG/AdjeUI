@@ -537,11 +537,11 @@ const LABEL_WIDTHS = ["w-24", "w-20", "w-28", "w-16"];
 
 /**
  * The SideNav on its way, while the app does not yet know who is in (the first load of the session): the rail at
- * its width (folded too, as remembered), a brand row, `items` rows and `bottom` rows under the line (the last one a
- * person). It counts as the SideNav: a PageHeader draws its ☰, and on a phone it opens off-canvas like the rail, so
+ * its width (folded too, as remembered), a brand row, `items` rows, the Collapse row (unless `collapsible` is false,
+ * as on the SideNav) and `bottom` rows under the line (the last one a person). It counts as the SideNav: a PageHeader draws its ☰, and on a phone it opens off-canvas like the rail, so
  * nothing moves when the real one takes its place.
  */
-export function SideNavSkeleton({ items = 5, bottom = 2 }: { items?: number; bottom?: number }) {
+export function SideNavSkeleton({ items = 5, bottom = 2, collapsible = true }: { items?: number; bottom?: number; collapsible?: boolean }) {
   const { open, collapsed, moving } = useSideNavState();
   const compact = useSideNavCompact();
   useEffect(() => {
@@ -565,6 +565,14 @@ export function SideNavSkeleton({ items = 5, bottom = 2 }: { items?: number; bot
             </div>
           ))}
         </div>
+        {collapsible && (
+          <div className={`${RAIL_ROW} shrink-0 max-md:hidden`}>
+            <span className={ICON_SLOT}>
+              <Skeleton className="h-4 w-4" />
+            </span>
+            {label("w-14", "text-[12px]")}
+          </div>
+        )}
         {bottom > 0 && (
           <div className={BOTTOM}>
             {Array.from({ length: bottom }, (_, i) => (

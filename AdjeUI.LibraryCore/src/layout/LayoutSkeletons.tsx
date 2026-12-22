@@ -14,10 +14,10 @@ import { SectionTitleSkeleton } from "./SectionTitle";
 type Lead = "circle" | "square" | "none";
 
 /**
- * A row of a list on its way: a 32px picture (`lead`), a 14px title, a line of detail as tall as a line with pills
- * (20px), and an action at its end: 62px, the height of a row with two lines.
+ * A row of a list on its way: its 14px title and a line of detail as tall as a line with pills (20px), 62px as a row
+ * with two lines. Only the text: a 32px picture (`lead`) and an action at its end only when asked for.
  */
-export function ListRowSkeleton({ lead = "circle", detail = true, action = true }: { lead?: Lead; detail?: boolean; action?: boolean }) {
+export function ListRowSkeleton({ lead = "none", detail = true, action = false }: { lead?: Lead; detail?: boolean; action?: boolean }) {
   return (
     <div className="flex items-center gap-3 px-3 py-2.5">
       {lead !== "none" && <AvatarSkeleton shape={lead} />}

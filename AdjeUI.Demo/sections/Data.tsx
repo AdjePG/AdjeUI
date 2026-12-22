@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Package, Pencil, Trash2, Wallet } from "lucide-react";
 import {
   Calendar,
+  CalendarSkeleton,
   CalendarTipRow,
   IconButton,
   Pagination,
@@ -189,19 +190,10 @@ export function DataSection() {
       <Block
         name="Calendar"
         text="A month: each day with content, a colour or bands, badges and a tooltip. While loading it keeps its grid."
-        props="days · selected · onSelect · legend · fill · loading · showNavigation"
+        props="days · selected · onSelect · legend · fill · loading · showNavigation · CalendarSkeleton"
         skeleton={
           <div className="w-full max-w-3xl">
-            <Calendar
-              loading
-              legend={[
-                { label: "Available", color: palette("blue", 500) },
-                { label: "Fully booked", color: palette("red", 500) },
-                { label: "Holiday", color: palette("orange", 600), kind: "dot" },
-                { label: "Maintenance", color: palette("purple", 500), kind: "dot" },
-              ]}
-            />
-            <p className="mt-2 text-[12px] text-muted">onSelect: —</p>
+            <CalendarSkeleton />
           </div>
         }
       >

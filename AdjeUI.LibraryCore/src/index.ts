@@ -68,7 +68,7 @@ export { Stat, StatSkeleton } from "./data/Stat";
 export { ProgressBar, ProgressBarSkeleton } from "./data/ProgressBar";
 export { Pagination, PaginationSkeleton } from "./data/Pagination";
 export { Table, TableSkeleton } from "./data/Table";
-export { Calendar, CalendarTipRow, type CalendarDay, type CalendarBadge, type CalendarLegendItem } from "./data/Calendar";
+export { Calendar, CalendarSkeleton, CalendarTipRow, type CalendarDay, type CalendarBadge, type CalendarLegendItem } from "./data/Calendar";
 export { calendarKey, type CalendarBand } from "./data/calendarDays";
 
 // layout

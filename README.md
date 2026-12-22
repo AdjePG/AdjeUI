@@ -299,7 +299,11 @@ Since then, without a new number:
 - **A `Drawer` opens at once:** what inside is still on its way shows as its skeleton in the place it will
   take. It no longer waits, hidden, for its content: its `loading` prop and `useDrawerPending` are gone (only
   Solaula used them, and it no longer does).
-- **New `SideNavSkeleton`:** the rail on its way (brand, `items` rows, `bottom` rows ending in a person), for the
+- **`ListRowSkeleton` / `ListSkeleton` are only text by default:** the title and its detail line; the picture
+  (`lead`) and the action at the end show only when asked for.
+- **New `CalendarSkeleton`:** a Calendar before its month can show (the arrows' place, the month's name, the
+  weekdays and the days as blocks), in its own grid. `loading` stays for a month whose days are on their way.
+- **New `SideNavSkeleton`:** the rail on its way (brand, `items` rows, the Collapse row unless `collapsible` is false, `bottom` rows ending in a person), for the
   shell while the session loads. The demo's Skeletons switch shows it.
 - **Number inputs without up/down arrows** (`theme.css`): every `<Input type="number">` is typed, not
   stepped; no app hides the spinners on its own.

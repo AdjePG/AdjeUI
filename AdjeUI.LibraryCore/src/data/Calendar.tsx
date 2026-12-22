@@ -4,6 +4,7 @@ import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "r
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "../controls/IconButton";
+import { Skeleton, TextSkeleton } from "../primitives/Skeleton";
 import { bandsFill, calendarKey, firstOfMonth, monthGrid, tint, type CalendarBand } from "./calendarDays";
 
 // A month, Monday first, always six weeks (42 cells) so moving between months
@@ -67,6 +68,37 @@ export function CalendarTipRow({ color, icon, label, detail, value }: { color?: 
         {detail != null && <span className="truncate text-xs text-muted">{detail}</span>}
       </span>
       {value != null && <span className="ml-auto pl-4 text-xs font-semibold tabular-nums text-muted">{value}</span>}
+    </div>
+  );
+}
+
+/**
+ * A Calendar before it can show its month: the arrows' place (32px, as IconButton), the month's name, the weekdays
+ * and this month's days as blocks, in the Calendar's own grid, so the real one takes its place without a jump.
+ */
+export function CalendarSkeleton({ showNavigation = true, className = "" }: { showNavigation?: boolean; className?: string }) {
+  const days = monthGrid(firstOfMonth(new Date())).length;
+  return (
+    <div aria-hidden className={`calendar ${className}`}>
+      <div className="calendar__header">
+        {showNavigation && <Skeleton className="h-8 w-8 shrink-0" />}
+        <span className="calendar__title flex justify-center">
+          <TextSkeleton className="w-32" />
+        </span>
+        {showNavigation && <Skeleton className="h-8 w-8 shrink-0" />}
+      </div>
+      <div className="calendar__weekdays">
+        {Array.from({ length: 7 }, (_, i) => (
+          <span key={i} className="calendar__weekday flex justify-center">
+            <TextSkeleton className="w-6" />
+          </span>
+        ))}
+      </div>
+      <div className="calendar__grid">
+        {Array.from({ length: days }, (_, i) => (
+          <Skeleton key={i} className="rounded-[0.625rem]" />
+        ))}
+      </div>
     </div>
   );
 }
