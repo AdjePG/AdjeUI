@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Package, Pencil, Trash2, Wallet } from "lucide-react";
+import { BookOpen, CreditCard, Package, Pencil, Store, Trash2, UserRound, Users, Wallet } from "lucide-react";
 import {
+  Button,
   Calendar,
   CalendarSkeleton,
   CalendarTipRow,
@@ -10,6 +11,7 @@ import {
   Pill,
   ProgressBar,
   ProgressBarSkeleton,
+  StepBar,
   Stat,
   StatSkeleton,
   Table,
@@ -86,6 +88,7 @@ export function DataSection() {
           <Stat label="Losses" value={2} tone="negative" icon={<Wallet size={14} />} hint="This month" />
         </div>
       </Block>
+      <StepBarBlock />
       <Block
         name="ProgressBar"
         text="How far along something is."
@@ -213,5 +216,34 @@ export function DataSection() {
         </div>
       </Block>
     </Section>
+  );
+}
+
+const PARTS = [
+  { label: "You", icon: UserRound, steps: 2 },
+  { label: "Space", icon: Store, steps: 3 },
+  { label: "Groups", icon: Users, steps: 1 },
+  { label: "Courses", icon: BookOpen, steps: 2 },
+  { label: "Plan", icon: CreditCard, steps: 2 },
+];
+const PARTS_STEPS = PARTS.reduce((sum, p) => sum + p.steps, 0);
+
+function StepBarBlock() {
+  const [at, setAt] = useState(3);
+  return (
+    <Block name="StepBar" text="How far along something made in steps is, by parts. Where they do not all fit it shows fewer, never under three, with the current one in the middle." props="label · parts · at · min">
+      <div className="flex w-full flex-col gap-5">
+        <StepBar label="Setup" parts={PARTS} at={at} />
+        <StepBar label="Setup, narrow" parts={PARTS} at={at} className="max-w-[280px]" />
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" disabled={at === 0} onClick={() => setAt(at - 1)}>
+            Back
+          </Button>
+          <Button size="sm" disabled={at === PARTS_STEPS - 1} onClick={() => setAt(at + 1)}>
+            Next
+          </Button>
+        </div>
+      </div>
+    </Block>
   );
 }

@@ -4,7 +4,7 @@
 //   controls/    buttons and toggles (Button, IconButton, PlainButton, Segmented, Tabs, Switch, ChoiceOption, ScrollArrows, Toolbar)
 //   forms/       Field, Input, PasswordInput, Textarea, Select, DateInput, TimeInput, ChipEditor, validation
 //   overlays/    layers (Modal, Drawer, ConfirmDialog, HelpTip, Toast, Popover, Menu, useShortcuts)
-//   data/        Stat, ProgressBar, Pagination, Table, Calendar
+//   data/        Stat, ProgressBar, StepBar, Pagination, Table, Calendar
 //   layout/      PageHeader, SectionTitle, SectionNav, Collapsible, Carousel, SideNav family, OverlayScrollbar, useTheme,
 //                skeletons of the layouts apps repeat (list row, banner card, page)
 //   tokens/      fixed palette (15 colours x 10 shades) and tone colours
@@ -66,6 +66,7 @@ export {
 // data
 export { Stat, StatSkeleton } from "./data/Stat";
 export { ProgressBar, ProgressBarSkeleton } from "./data/ProgressBar";
+export { StepBar, type StepPart } from "./data/StepBar";
 export { Pagination, PaginationSkeleton } from "./data/Pagination";
 export { Table, TableSkeleton } from "./data/Table";
 export { Calendar, CalendarSkeleton, CalendarTipRow, type CalendarDay, type CalendarBadge, type CalendarLegendItem } from "./data/Calendar";

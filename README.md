@@ -28,7 +28,7 @@ One component per file, grouped by category in `src/`:
 | `src/controls` | Button, IconButton (both also render links with `href`), Segmented, Tabs, Switch, ChoiceOption/ChoiceMark, Toolbar, ScrollArrows, `useScrollEdges` |
 | `src/forms` | Field (+ `useFieldInvalid`, `useFieldControlId`, `useFieldLabelId` for your own controls), Input, PasswordInput, Textarea, Select, ChipEditor, `useFormErrors` + `rules` (validation); RichTextEditor/RichText (separate entrypoint `adje-shared-ui/rich-text`) |
 | `src/overlays` | Modal, Drawer, ConfirmDialog, HelpTip, ToastProvider/useToast, Popover, Menu, `useShortcuts` (+ `formatShortcut`, `useIsMac`) |
-| `src/data` | Stat, ProgressBar, Pagination, Table, Calendar (+ `CalendarTipRow`, `calendarKey`) |
+| `src/data` | Stat, ProgressBar, StepBar, Pagination, Table, Calendar (+ `CalendarTipRow`, `calendarKey`) |
 | `src/layout` | PageHeader, SectionTitle, Collapsible, Carousel, SideNav + SideNavBrand/SideNavAction/SideNavUser/SideNavSkeleton, `sideNavState` + `useSideNavCompact`/`useIsMobile`, OverlayScrollbar, `useTheme`; ListRowSkeleton/ListSkeleton, BannerCardSkeleton, PageSkeleton (the layouts apps repeat) |
 
 Every component that shows data has its own skeleton beside it, in the same file: `CardSkeleton`, `IconChipSkeleton`,
@@ -305,6 +305,8 @@ Since then, without a new number:
   Solaula used them, and it no longer does).
 - **`ListRowSkeleton` / `ListSkeleton` are only text by default:** the title and its detail line; the picture
   (`lead`) and the action at the end show only when asked for.
+- **New `StepBar`:** how far along something made in steps is, a piece for each part with its icon and name. When they
+  do not all fit it shows fewer, never under three, with the current one in the middle.
 - **New `CalendarSkeleton`:** a Calendar before its month can show (the arrows' place, the month's name, the
   weekdays and the days as blocks), in its own grid. `loading` stays for a month whose days are on their way.
 - **New `SideNavSkeleton`:** the rail on its way (brand, `items` rows, the Collapse row unless `collapsible` is false, `bottom` rows ending in a person), for the
