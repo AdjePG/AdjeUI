@@ -296,6 +296,10 @@ affects all of them.
 
 Since then, without a new number:
 
+- **React 19 as well as 18:** both are accepted (`peerDependencies`), with the same code.
+- **A menu in a `Popover` works with the keyboard:** from the trigger, Tab or the arrows go into its items and move
+  through them; past either end, with Escape or after picking, the focus is back on the trigger. Before, Tab went on
+  through the page behind.
 - **A `Drawer` opens at once:** what inside is still on its way shows as its skeleton in the place it will
   take. It no longer waits, hidden, for its content: its `loading` prop and `useDrawerPending` are gone (only
   Solaula used them, and it no longer does).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDismiss } from "../internal/layers";
 import { useIsoLayoutEffect } from "../internal/useIsoLayoutEffect";
@@ -19,9 +19,13 @@ import { useMediaQuery } from "../internal/useMediaQuery";
 // beside the trigger (on its left when there is no room), top edges aligned. On a phone it becomes a
 // BOTTOM SHEET (full width, over a scrim): anchoring needs a pointer that can
 // aim and room around the trigger, and a thumb has neither.
+//
+// With the keyboard, a panel of menu items is reached from the trigger with Tab or the arrows, which move through
+// them; past either end with Tab, with Escape or after picking, the focus is back on the trigger.
 
 // Exactly what (min-width: 640px) is not: no fractional width falls between the two.
 const SHEET_QUERY = "not all and (min-width: 640px)";
+const MENU_ITEM = '[role="menuitem"]:not(:disabled)';
 
 export function Popover({
   trigger,
@@ -104,7 +108,14 @@ export function Popover({
     place();
   }, [open, asSheet, place]);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    const focused = document.activeElement;
+    // The panel sits at the end of the page: closed with the focus in it, the next Tab would start there.
+    if (focused?.matches(MENU_ITEM) && panelRef.current?.contains(focused)) {
+      anchorRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus({ preventScroll: true });
+    }
+    setOpen(false);
+  }, []);
   const toggle = useCallback(() => setOpen((o) => !o), []);
 
   useDismiss([anchorRef, panelRef], close, open);
@@ -129,10 +140,24 @@ export function Popover({
     };
   }, [open, asSheet, place]);
 
+  function onKeyDown(e: KeyboardEvent) {
+    const step = e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey) ? 1 : e.key === "ArrowUp" || e.key === "Tab" ? -1 : 0;
+    if (!open || !step || e.defaultPrevented) return;
+    const items = Array.from(panelRef.current?.querySelectorAll<HTMLElement>(MENU_ITEM) ?? []);
+    const at = items.indexOf(e.target as HTMLElement);
+    // From the trigger only forwards with Tab; from anything else in the panel (a search box), Tab does as always.
+    const outside = at < 0 && !anchorRef.current?.contains(e.target as Node);
+    if (!items.length || (e.key === "Tab" && at < 0 && (step < 0 || outside))) return;
+    e.preventDefault();
+    const next = at < 0 ? (step > 0 ? 0 : items.length - 1) : at + step;
+    if (e.key === "Tab" && !items[next]) close();
+    else items[(next + items.length) % items.length].focus();
+  }
+
   const body = typeof children === "function" ? children({ close }) : children;
 
   return (
-    <div ref={anchorRef} className={`relative ${className}`}>
+    <div ref={anchorRef} className={`relative ${className}`} onKeyDown={onKeyDown}>
       {trigger({ open, toggle, close })}
       {open &&
         typeof document !== "undefined" &&

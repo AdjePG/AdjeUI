@@ -37,7 +37,7 @@ export function Collapsible({
   const [inner, setInner] = useState(defaultOpen);
   const open = openProp ?? inner;
   const [moving, setMoving] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // Clipped while it moves, whoever opens or closes it; set before paint, or
