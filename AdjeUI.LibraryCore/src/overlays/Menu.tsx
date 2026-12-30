@@ -35,6 +35,16 @@ function isSeparator(it: MenuItem): it is MenuSeparator {
   return (it as MenuSeparator).separator === true;
 }
 
+/** Whose menu it is (an account's name and email), over its Menus and level with their icons. */
+export function MenuHeader({ name, detail }: { name: ReactNode; detail?: ReactNode }) {
+  return (
+    <div className="border-b border-[var(--border)] px-3.5 py-2.5">
+      <span className="block truncate text-sm font-semibold">{name}</span>
+      {detail && <span className="block truncate text-xs text-muted">{detail}</span>}
+    </div>
+  );
+}
+
 // `onPick` is called after the item's onClick: use it to close the popover.
 export function Menu({
   title,

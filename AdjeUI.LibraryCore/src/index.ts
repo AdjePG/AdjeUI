@@ -3,7 +3,7 @@
 //                every component that shows data has a <Name>Skeleton beside it, in its own file
 //   controls/    buttons and toggles (Button, IconButton, PlainButton, Segmented, Tabs, Switch, ChoiceOption, ScrollArrows, Toolbar)
 //   forms/       Field, Input, PasswordInput, Textarea, Select, DateInput, TimeInput, ChipEditor, validation
-//   overlays/    layers (Modal, Drawer, ConfirmDialog, HelpTip, Toast, Popover, Menu, useShortcuts)
+//   overlays/    layers (Modal, Drawer, ConfirmDialog, HelpTip, Toast, Popover, Menu, MenuHeader, useShortcuts)
 //   data/        Stat, ProgressBar, StepBar, Pagination, Table, Calendar
 //   layout/      PageHeader, SectionTitle, SectionNav, Collapsible, Carousel, SideNav family, OverlayScrollbar, useTheme,
 //                skeletons of the layouts apps repeat (list row, banner card, page)
@@ -52,7 +52,7 @@ export { ConfirmDialog } from "./overlays/ConfirmDialog";
 export { HelpTip } from "./overlays/HelpTip";
 export { ToastProvider, useToast } from "./overlays/Toast";
 export { Popover } from "./overlays/Popover";
-export { Menu, type MenuItem, type MenuAction, type MenuSeparator } from "./overlays/Menu";
+export { Menu, MenuHeader, type MenuItem, type MenuAction, type MenuSeparator } from "./overlays/Menu";
 export {
   useShortcuts,
   formatShortcut,

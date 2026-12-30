@@ -20,6 +20,9 @@ export type SectionNavItem<T extends string> = {
 // the shape whatever the screen (a page that measures its own room); left out, the screen's width decides.
 //
 //   <SectionNav value={section} onChange={setSection} items={[{ value: "profile", label: "Profile", icon: <User size={16} /> }, …]} />
+// How much of each end ScrollArrows fades (2.5rem): the open one is brought clear of it.
+const FADE = 40;
+
 // The danger one set apart by a line, in a column.
 const APART = "mt-2 border-t border-[var(--border)] pt-2";
 const APART_MD = "md:mt-2 md:border-t md:border-[var(--border)] md:pt-2";
@@ -44,17 +47,17 @@ export function SectionNav<T extends string>({
   column?: boolean;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
-  // The open one in sight on the row (only sideways: the page itself does not move).
+  // The open one in sight on the row (only sideways: the page itself does not move), also when the list turns into a row.
   useEffect(() => {
     const list = listRef.current;
     const row = list?.parentElement;
     const item = list?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!row || !item || row.scrollWidth <= row.clientWidth) return;
     const left = item.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
-    if (left < row.scrollLeft || left + item.offsetWidth > row.scrollLeft + row.clientWidth) {
+    if (left < row.scrollLeft + FADE || left + item.offsetWidth > row.scrollLeft + row.clientWidth - FADE) {
       row.scrollTo({ left: left - (row.clientWidth - item.offsetWidth) / 2, behavior: "smooth" });
     }
-  }, [value]);
+  }, [value, column]);
 
   return (
     // data-pinned: stuck under a page header (a phone's row), the overlay scrollbar starts below it too.

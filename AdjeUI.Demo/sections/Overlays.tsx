@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Bell, ChevronsUpDown, Copy, Filter, Pencil, Settings, Trash2 } from "lucide-react";
 import {
   Menu,
+  MenuHeader,
   Popover,
   Button,
   ConfirmDialog,
@@ -42,7 +43,7 @@ function ShortcutsMenuBlock() {
     <Block
       name="Menu · useShortcuts"
       text="A list of actions with separators and shortcuts. useShortcuts makes them work with the menu closed: try Ctrl/⌘+E."
-      props="items (icon, hint, active, danger, shortcut, separator) · title · onPick"
+      props="items (icon, hint, active, danger, shortcut, separator) · title · onPick · MenuHeader (name, detail)"
     >
       <Popover
         align="start"
@@ -53,7 +54,12 @@ function ShortcutsMenuBlock() {
           </Button>
         )}
       >
-        {({ close }) => <Menu title="Actions" onPick={close} items={items} />}
+        {({ close }) => (
+          <>
+            <MenuHeader name="Lesson 2" detail="Spanish for beginners" />
+            <Menu onPick={close} items={items} />
+          </>
+        )}
       </Popover>
     </Block>
   );

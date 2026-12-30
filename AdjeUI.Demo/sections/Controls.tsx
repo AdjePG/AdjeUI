@@ -19,6 +19,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  Avatar,
   Button,
   ChoiceOptionSkeleton,
   ControlSkeleton,
@@ -94,7 +95,7 @@ export function ControlsSection() {
         </Row>
       </Block>
 
-      <Block name="IconButton" text="An action drawn as an icon; its label is the tooltip." props="tone · size · disabled · dot · href">
+      <Block name="IconButton" text="An action drawn as an icon; its label is the tooltip." props="tone · size · disabled · dot · round · href">
         <Row label="Tones">
           <IconButton label="Edit" onClick={() => {}}><Pencil size={14} /></IconButton>
           <IconButton label="Copy" tone="accent" onClick={() => {}}><Copy size={14} /></IconButton>
@@ -104,6 +105,7 @@ export function ControlsSection() {
           <IconButton label="Small" size="sm" onClick={() => {}}><Pencil size={13} /></IconButton>
           <IconButton label="Disabled" disabled onClick={() => {}}><Trash2 size={14} /></IconButton>
           <IconButton label="Filters (with a dot)" dot onClick={() => {}}><SlidersHorizontal size={14} /></IconButton>
+          <IconButton label="Round, with an avatar" round onClick={() => {}}><Avatar name="Ana Ruiz" decorative /></IconButton>
         </Row>
         <Row label="As a link">
           <IconButton href="#controls" label="Link as an icon button"><Copy size={14} /></IconButton>

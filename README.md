@@ -27,7 +27,7 @@ One component per file, grouped by category in `src/`:
 | `src/primitives` | Card, Floating + `floatingCls`, IconChip, Pill, Overline + `overlineCls`, Avatar/AvatarStack + `initials`, Empty, Skeleton + TextSkeleton, Spinner, CodeBlock, `tokenize`/`splitLines` (the code highlighter, also for your own code rendering) |
 | `src/controls` | Button, IconButton (both also render links with `href`), Segmented, Tabs, Switch, ChoiceOption/ChoiceMark, Toolbar, ScrollArrows, `useScrollEdges` |
 | `src/forms` | Field (+ `useFieldInvalid`, `useFieldControlId`, `useFieldLabelId` for your own controls), Input, PasswordInput, Textarea, Select, ChipEditor, `useFormErrors` + `rules` (validation); RichTextEditor/RichText (separate entrypoint `adje-shared-ui/rich-text`) |
-| `src/overlays` | Modal, Drawer, ConfirmDialog, HelpTip, ToastProvider/useToast, Popover, Menu, `useShortcuts` (+ `formatShortcut`, `useIsMac`) |
+| `src/overlays` | Modal, Drawer, ConfirmDialog, HelpTip, ToastProvider/useToast, Popover, Menu, MenuHeader, `useShortcuts` (+ `formatShortcut`, `useIsMac`) |
 | `src/data` | Stat, ProgressBar, StepBar, Pagination, Table, Calendar (+ `CalendarTipRow`, `calendarKey`) |
 | `src/layout` | PageHeader, SectionTitle, Collapsible, Carousel, SideNav + SideNavBrand/SideNavAction/SideNavUser/SideNavSkeleton, `sideNavState` + `useSideNavCompact`/`useIsMobile`, OverlayScrollbar, `useTheme`; ListRowSkeleton/ListSkeleton, BannerCardSkeleton, PageSkeleton (the layouts apps repeat) |
 
@@ -296,6 +296,8 @@ affects all of them.
 
 Since then, without a new number:
 
+- **`SectionNav` shows the open section as soon as it is a row:** a page opened on the last one of a phone's row had
+  it cut off until another was picked, and it stays clear of the arrows.
 - **React 19 as well as 18:** both are accepted (`peerDependencies`), with the same code.
 - **A menu in a `Popover` works with the keyboard:** from the trigger, Tab or the arrows go into its items and move
   through them; past either end, with Escape or after picking, the focus is back on the trigger. Before, Tab went on
@@ -305,6 +307,11 @@ Since then, without a new number:
   Solaula used them, and it no longer does).
 - **`ListRowSkeleton` / `ListSkeleton` are only text by default:** the title and its detail line; the picture
   (`lead`) and the action at the end show only when asked for.
+- **New `MenuHeader`:** whose menu it is, a name and a detail over its `Menu`s. `SideNavUser` draws it when the rail is
+  folded; an account menu anywhere else uses the same one.
+- **Every row of the SideNav is 48px high**, the user's too: folded, its hover is a square. Its menu is 280px wide,
+  folded or not, so the names in it are not cut at the rail's width.
+- **`IconButton` `round`:** for an avatar that fills the button; on hover it gets a ring instead of a square behind it.
 - **New `StepBar`:** how far along something made in steps is, a piece for each part with its icon and name. When they
   do not all fit it shows fewer, never under three, with the current one in the middle.
 - **New `CalendarSkeleton`:** a Calendar before its month can show (the arrows' place, the month's name, the

@@ -22,6 +22,7 @@ export function IconButton({
   target,
   LinkComponent,
   dot = false,
+  round = false,
 }: {
   onClick?: () => void;
   /** aria-label and tooltip. */
@@ -41,9 +42,12 @@ export function IconButton({
   LinkComponent?: LinkLike;
   /** An accent dot on the corner: what it opens is not at its defaults (filters on). */
   dot?: boolean;
+  /** Holds something round that fills it (an avatar): a ring around it on hover, as a fill would stay behind it. */
+  round?: boolean;
 }) {
-  const sizeCls = size === "sm" ? "w-7 h-7 rounded-lg" : "w-8 h-8 rounded-lg";
-  const cls = `relative inline-flex items-center justify-center shrink-0 text-muted hover:bg-[var(--hover)] hover:text-[var(--icon-hover)] transition disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:pointer-events-none ${sizeCls} ${className}`;
+  const sizeCls = size === "sm" ? "w-7 h-7" : "w-8 h-8";
+  const shapeCls = round ? "rounded-full ring-[var(--hover)] hover:ring-4" : "rounded-lg hover:bg-[var(--hover)]";
+  const cls = `relative inline-flex items-center justify-center shrink-0 text-muted hover:text-[var(--icon-hover)] transition disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:pointer-events-none ${sizeCls} ${shapeCls} ${className}`;
   const style = { "--icon-hover": TONE_COLOR[HOVER_TONE[tone]] } as CSSProperties;
   const body = (
     <>

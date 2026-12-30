@@ -10,7 +10,7 @@
 // and a last "More" row opens the rest in a panel beside the rail.
 // Desktop (≥ md): 232px rail on the left (.app-shell layout), which can be
 // COLLAPSED to icons only (73px); the preference is remembered. Every row is
-// 48px (px-2 py-2 around a 32px icon slot) with the same 12px rail padding,
+// 48px high (px-2 around a 32px icon slot, so a square when compact) with the same 12px rail padding,
 // so the icon does not move when collapsing; labels fade out. When compact,
 // top/bottom show `topCompact` / `bottomCompact` if given.
 // Mobile (< md): off-canvas on the left (as wide as the rail), opened with the hamburger PageHeader
@@ -27,7 +27,7 @@ import { ElementType, ReactNode, useEffect, useRef, useState, type ComponentProp
 import { ChevronsLeft, ChevronsRight, ChevronsUpDown, MoreHorizontal, X } from "lucide-react";
 import { sideNavState, useIsMobile, useSideNavCompact, useSideNavState } from "./sideNavState";
 import { Popover } from "../overlays/Popover";
-import { Menu, type MenuItem } from "../overlays/Menu";
+import { Menu, MenuHeader, type MenuItem } from "../overlays/Menu";
 import { IconButton } from "../controls/IconButton";
 import { Avatar, AvatarSkeleton } from "../primitives/Avatar";
 import { Skeleton, TextSkeleton } from "../primitives/Skeleton";
@@ -81,10 +81,10 @@ const ICON_SLOT = "relative inline-flex items-center justify-center w-8 h-8 shri
 
 // The rail itself, its row and its bottom zone: shared with the skeleton.
 const RAIL = "sidenav h-full min-h-0 custom-scrollbar scroll-no-gutter flex flex-col bg-[var(--secondary)] border-r border-[var(--border)] px-3 py-4 gap-3";
-const RAIL_ROW = "flex items-center gap-2.5 rounded-xl text-left w-full min-w-0 overflow-hidden px-2 py-2";
+const RAIL_ROW = "flex items-center gap-2.5 rounded-xl text-left w-full min-w-0 overflow-hidden h-12 px-2";
 const BOTTOM = "flex flex-col gap-1 shrink-0 pt-3 border-t border-[var(--border)]";
 
-/** A rail row's height (a 32px icon slot and py-2) and the gap between rows (gap-1). */
+/** A rail row's height (h-12) and the gap between rows (gap-1). */
 const ROW = 48;
 const ROW_GAP = 4;
 
@@ -491,8 +491,9 @@ export function SideNavUser({
   return (
     <Popover
       placement="top"
-      align={compact ? "start" : "stretch"}
-      width={compact ? 240 : undefined}
+      // Wider than the rail, folded or not: at the rail's width the names in the menu are cut short.
+      align="start"
+      width={280}
       trigger={({ open, toggle }) => (
         <RailRow
           onClick={toggle}
@@ -515,11 +516,7 @@ export function SideNavUser({
     >
       {({ close }) => (
         <>
-          {compact && (
-            <div className="px-3 pt-2.5 pb-1 border-b border-[var(--border)]">
-              <NameBlock name={name} subtitle={subtitle} />
-            </div>
-          )}
+          {compact && <MenuHeader name={name} detail={subtitle} />}
           {blocks.map((g, i) => (
             <div key={i} className={i > 0 ? "border-t border-[var(--border)]" : ""}>
               <Menu title={g.title} items={g.items} onPick={close} />
