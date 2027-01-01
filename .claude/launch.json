@@ -1,6 +1,65 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "adjeui-demo", "runtimeExecutable": "npm", "runtimeArgs": ["run", "demo"], "port": 4400 }
+    {
+      "name": "adjeui-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "demo"
+      ],
+      "port": 4400
+    },
+    {
+      "name": "solaula-db",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "../Solaula/.claude/start-db.mjs"
+      ],
+      "port": 44323,
+      "autoPort": false
+    },
+    {
+      "name": "solaula",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../Solaula/Solaula.main/frontend",
+        "run",
+        "dev"
+      ],
+      "port": 4800
+    },
+    {
+      "name": "solaula-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../Solaula/Solaula.main/backend",
+        "run",
+        "dev"
+      ],
+      "port": 4820
+    },
+    {
+      "name": "solaula-docs",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../Solaula/Solaula.docs",
+        "run",
+        "start"
+      ],
+      "port": 4810
+    },
+    {
+      "name": "solaula-docs-build",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set DOCUSAURUS_GENERATED_FILES_DIR_NAME=.docusaurus-build&& npm --prefix ../Solaula/Solaula.docs run build && npm --prefix ../Solaula/Solaula.docs run serve"
+      ],
+      "port": 4811
+    }
   ]
 }
